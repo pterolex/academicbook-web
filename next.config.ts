@@ -1,5 +1,5 @@
-import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs";
+import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
@@ -9,6 +9,15 @@ const nextConfig: NextConfig = {
       { source: "/user/login", destination: "/login", permanent: true },
       { source: "/user/register", destination: "/register", permanent: true },
       { source: "/user", destination: "/account", permanent: true },
+      // Legacy Drupal info pages.
+      { source: "/node/317", destination: "/contacts", permanent: true },
+      { source: "/node/318", destination: "/physics-math", permanent: true },
+      {
+        source: "/node/319",
+        destination: "/history-religion",
+        permanent: true,
+      },
+      { source: "/node/320", destination: "/", permanent: true },
     ];
   },
 };
