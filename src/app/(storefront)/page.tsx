@@ -1,21 +1,17 @@
 import Link from "next/link";
 import { api } from "@/lib/api";
 import { publicPageMetadata } from "@/lib/seo";
+import { withUncachedFallback } from "@/lib/uncached-fallback";
 import { BookGrid } from "@/components/BookGrid";
 
 export const metadata = publicPageMetadata({ path: "/" });
 
 export default async function HomePage() {
-  let latest: Awaited<ReturnType<typeof api.books>> = {
-    items: [],
-    page: 1,
-    pageSize: 0,
-    total: 0,
-    pages: 1,
-  };
-  try {
-    latest = await api.books({ sort: "newest", pageSize: "12" });
-  } catch {}
+  const latest = await withUncachedFallback(
+    api.books({ sort: "newest", pageSize: "12" }),
+    null,
+  );
+  const books = latest?.items ?? [];
 
   return (
     <div className="space-y-6">
@@ -53,13 +49,13 @@ export default async function HomePage() {
             Усі книги →
           </Link>
         </div>
-        {latest.items.length === 0 ? (
+        {books.length === 0 ? (
           <p className="text-sm text-[color:var(--ab-muted)]">
             Каталог порожній. Адміністратор: завантажте CSV у{" "}
             <Link href="/admin/import">/admin/import</Link>.
           </p>
         ) : (
-          <BookGrid books={latest.items} />
+          <BookGrid books={books} />
         )}
       </section>
     </div>

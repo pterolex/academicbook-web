@@ -1,13 +1,9 @@
 import Link from "next/link";
 import { api } from "@/lib/api";
+import { withUncachedFallback } from "@/lib/uncached-fallback";
 
 export async function SidebarFirst() {
-  let categories: Awaited<ReturnType<typeof api.categories>> = [];
-  try {
-    categories = await api.categories();
-  } catch {
-    categories = [];
-  }
+  const categories = await withUncachedFallback(api.categories(), []);
 
   return (
     <aside id="sidebar-first" className="column sidebar">

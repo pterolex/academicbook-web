@@ -1,4 +1,5 @@
 import { API_URL, API_URL_SERVER } from "./env";
+import { withUncachedFallback } from "./uncached-fallback";
 
 export interface Category {
   id: string;
@@ -96,10 +97,6 @@ export const api = {
 export async function categorySlugMatching(
   test: (nameUa: string) => boolean,
 ): Promise<string | undefined> {
-  try {
-    const cats = await api.categories();
-    return cats.find((c) => test(c.nameUa))?.slug;
-  } catch {
-    return undefined;
-  }
+  const cats = await withUncachedFallback(api.categories(), []);
+  return cats.find((c) => test(c.nameUa))?.slug;
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { api } from "@/lib/api";
+import { withUncachedFallback } from "@/lib/uncached-fallback";
 import { BookGrid } from "./BookGrid";
 
 // Server component: fetches the newest books for a category and renders the
@@ -16,17 +17,15 @@ export async function CategoryHighlight({
 }) {
   if (!slug) return null;
 
-  let items: Awaited<ReturnType<typeof api.books>>["items"] = [];
-  try {
-    const data = await api.books({
+  const data = await withUncachedFallback(
+    api.books({
       category: slug,
       sort: "newest",
       pageSize: String(pageSize),
-    });
-    items = data.items;
-  } catch {
-    items = [];
-  }
+    }),
+    null
+  );
+  const items = data?.items ?? [];
   if (items.length === 0) return null;
 
   return (
