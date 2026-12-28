@@ -31,6 +31,7 @@ Create `.env.local`:
 |-----|---------|
 | `NEXT_PUBLIC_API_URL` | API base URL used in the browser (e.g. `http://localhost:3001`) |
 | `API_URL_SERVER` | API base URL for server-side fetches (SSR/ISR) |
+| `INTERNAL_API_KEY` | Same value as in the API: exempts this server from the API rate limit |
 | `NEXT_PUBLIC_SITE_URL` | Canonical site URL for SEO |
 | `NEXT_PUBLIC_SENTRY_DSN` | Error tracking (empty = disabled) |
 | `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` | reCAPTCHA v3 site key (empty = disabled in dev) |

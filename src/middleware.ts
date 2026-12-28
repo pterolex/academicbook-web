@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { internalHeaders } from "@/lib/internal-headers";
 
 const API = process.env.API_URL_SERVER ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 
@@ -16,7 +17,10 @@ const norm = (s: string) => s.trim().toLowerCase().replace(/[_-]+/g, " ");
 async function findSlug(term: string): Promise<string | null> {
   let cats: Category[];
   try {
-    const res = await fetch(`${API}/categories`, { next: { revalidate: 3600 } });
+    const res = await fetch(`${API}/categories`, {
+      headers: internalHeaders(),
+      next: { revalidate: 3600 },
+    });
     if (!res.ok) return null;
     cats = await res.json();
   } catch {
@@ -33,7 +37,7 @@ async function resolveBook(slug: string): Promise<string | null> {
   try {
     const res = await fetch(
       `${API}/books/resolve-legacy?slug=${encodeURIComponent(slug)}`,
-      { next: { revalidate: 3600 } },
+      { headers: internalHeaders(), next: { revalidate: 3600 } },
     );
     if (!res.ok) return null;
     const data: { code: string | null } = await res.json();

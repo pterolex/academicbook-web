@@ -1,4 +1,5 @@
 import { API_URL, API_URL_SERVER } from "./env";
+import { internalHeaders } from "./internal-headers";
 import { withUncachedFallback } from "./uncached-fallback";
 
 export interface Category {
@@ -49,6 +50,7 @@ export async function apiFetch<T>(path: string, opts: FetchOpts = {}): Promise<T
     ...rest,
     headers: {
       "Content-Type": "application/json",
+      ...internalHeaders(),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(headers as Record<string, string> | undefined),
     },
