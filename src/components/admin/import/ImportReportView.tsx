@@ -1,6 +1,14 @@
 import type { ImportReport } from "@/lib/ApiClient";
 
-export function ImportReportView({ report }: { report: ImportReport }) {
+export function ImportReportView({
+  report,
+  deleteConfirmed,
+  onDeleteConfirmed,
+}: {
+  report: ImportReport;
+  deleteConfirmed: boolean;
+  onDeleteConfirmed: (confirmed: boolean) => void;
+}) {
   return (
     <div
       className="border p-3 text-sm space-y-1"
@@ -17,6 +25,23 @@ export function ImportReportView({ report }: { report: ImportReport }) {
       </div>
       <div>Нових категорій: <b>{report.categoriesCreated}</b></div>
       <div>Стан: {report.committed ? "ЗАСТОСОВАНО" : "ПРОБНИЙ (не записано)"}</div>
+      {report.needsDeleteConfirmation && !report.committed && (
+        <label
+          className="flex items-start gap-2 border p-2"
+          style={{ borderColor: "#c0392b", color: "#c0392b" }}
+        >
+          <input
+            type="checkbox"
+            checked={deleteConfirmed}
+            onChange={(e) => onDeleteConfirmed(e.target.checked)}
+            className="mt-1"
+          />
+          <span>
+            Буде видалено багато книг. Перевірте, що CSV повний. Підтверджую
+            видалення: {report.toDelete}.
+          </span>
+        </label>
+      )}
       {report.errors.length > 0 && (
         <details>
           <summary>Помилки ({report.errors.length})</summary>

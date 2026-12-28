@@ -15,6 +15,8 @@ export default function AdminImport() {
     setUrl,
     defaultUrl,
     report,
+    deleteConfirmed,
+    setDeleteConfirmed,
     busy,
     error,
     history,
@@ -24,6 +26,8 @@ export default function AdminImport() {
   } = useImport();
 
   const canRun = mode === "file" ? !!file : !!url;
+  const canCommit =
+    canRun && !!report && (!report.needsDeleteConfirmation || deleteConfirmed);
 
   return (
     <div className="space-y-4 max-w-2xl">
@@ -46,13 +50,19 @@ export default function AdminImport() {
       <ImportActions
         busy={busy}
         canRun={canRun}
-        canCommit={!!report && !(mode === "file" && !file)}
+        canCommit={canCommit}
         onRun={run}
       />
 
       {busy && <div className="text-sm">Виконується…</div>}
       {error && <div style={{ color: "#c0392b" }}>{error}</div>}
-      {report && <ImportReportView report={report} />}
+      {report && (
+        <ImportReportView
+          report={report}
+          deleteConfirmed={deleteConfirmed}
+          onDeleteConfirmed={setDeleteConfirmed}
+        />
+      )}
 
       <ImportHistoryTable
         rows={history}

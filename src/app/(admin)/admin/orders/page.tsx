@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useAdminOrders } from "@/hooks/useAdminOrders";
 import ConfirmModal from "@/components/ConfirmModal";
+import { fullName } from "@/components/admin/format";
 import type { AdminOrder, OrderStatus } from "@/lib/ApiClient";
 
 const STATUSES: OrderStatus[] = ["NEW", "CONFIRMED", "SHIPPED", "DONE", "CANCELLED"];
@@ -36,13 +37,18 @@ export default function AdminOrders() {
             <tr key={o.id} className="border-t align-top" style={{ borderColor: "var(--ab-border)" }}>
               <td className="p-2 font-mono">{o.code}</td>
               <td className="p-2">
-                <div>{o.name}</div>
+                <div>{fullName(o)}</div>
                 <div className="text-xs text-[color:var(--ab-muted)]">{o.email} · {o.phone}</div>
                 <ul className="text-xs mt-1">
                   {o.items.map((i, idx) => (
                     <li key={idx}>• {i.titleUa} × {i.qty}</li>
                   ))}
                 </ul>
+                {o.notes && (
+                  <div className="text-xs mt-1 whitespace-pre-wrap">
+                    <b>Примітки:</b> {o.notes}
+                  </div>
+                )}
               </td>
               <td className="p-2 text-xs hidden md:table-cell">
                 {o.deliveryType === "novaposhta" ? (

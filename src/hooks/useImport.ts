@@ -14,11 +14,18 @@ export function useImport() {
   const [file, setFile] = useState<File | null>(null);
   const [defaultUrl, setDefaultUrl] = useState("");
   const [url, setUrl] = useState("");
-  const [report, setReport] = useState<ImportReport | null>(null);
+  const [report, setReportState] = useState<ImportReport | null>(null);
+  const [deleteConfirmed, setDeleteConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [history, setHistory] = useState<ImportHistoryRow[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
+
+  // A confirmation covers only the report it was given for.
+  const setReport = useCallback((r: ImportReport | null) => {
+    setReportState(r);
+    setDeleteConfirmed(false);
+  }, []);
 
   const loadHistory = useCallback(async () => {
     setHistoryLoading(true);
@@ -48,13 +55,16 @@ export function useImport() {
       if (mode === "file" && !file) return;
       setBusy(true);
       setError(null);
+      const confirmDelete =
+        !dryRun && deleteConfirmed ? report?.toDelete : undefined;
       try {
         const r =
           mode === "file"
-            ? await api.admin.importFile(file as File, dryRun)
+            ? await api.admin.importFile(file as File, dryRun, confirmDelete)
             : await api.admin.importUrl(
                 url && url !== defaultUrl ? url : undefined,
                 dryRun,
+                confirmDelete,
               );
         setReport(r);
         if (r.committed) loadHistory();
@@ -64,7 +74,17 @@ export function useImport() {
         setBusy(false);
       }
     },
-    [api, mode, file, url, defaultUrl, loadHistory],
+    [
+      api,
+      mode,
+      file,
+      url,
+      defaultUrl,
+      loadHistory,
+      report,
+      deleteConfirmed,
+      setReport,
+    ],
   );
 
   const changeMode = (m: ImportMode) => {
@@ -87,6 +107,8 @@ export function useImport() {
     },
     defaultUrl,
     report,
+    deleteConfirmed,
+    setDeleteConfirmed,
     busy,
     error,
     history,

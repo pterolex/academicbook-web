@@ -34,3 +34,9 @@ export function presetRange(days: number): DateRange {
   const from = new Date(to.getTime() - (days - 1) * 86400_000);
   return { from: ymd(from), to: ymd(to) };
 }
+
+export const fullName = (p: {
+  name: string;
+  surname: string | null;
+  fatherName: string | null;
+}) => [p.surname, p.name, p.fatherName].filter(Boolean).join(" ");

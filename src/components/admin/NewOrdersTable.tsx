@@ -1,6 +1,6 @@
 import type { Stats } from "@/lib/ApiClient";
 import { Card } from "./Card";
-import { fmtUah } from "./format";
+import { fmtUah, fullName } from "./format";
 
 export function NewOrdersTable({ orders }: { orders: Stats["newOrders"] }) {
   return (
@@ -19,7 +19,7 @@ export function NewOrdersTable({ orders }: { orders: Stats["newOrders"] }) {
           {orders.map((o) => (
             <tr key={o.id} className="border-t" style={{ borderColor: "#e2e8f0" }}>
               <td className="py-2 font-mono text-xs">{o.code}</td>
-              <td>{o.name}</td>
+              <td>{fullName(o)}</td>
               <td className="text-xs text-slate-500">
                 <div>{o.email}</div>
                 <div>{o.phone}</div>

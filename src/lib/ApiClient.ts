@@ -69,8 +69,11 @@ export interface AdminOrder {
   id: string;
   code: string;
   name: string;
+  surname: string | null;
+  fatherName: string | null;
   email: string;
   phone: string;
+  notes: string | null;
   deliveryType: DeliveryType;
   city: string | null;
   warehouse: string | null;
@@ -131,6 +134,8 @@ export interface Stats {
     id: string;
     code: string;
     name: string;
+    surname: string | null;
+    fatherName: string | null;
     email: string;
     phone: string;
     subtotal: string;
@@ -144,6 +149,7 @@ export interface ImportReport {
   toCreate: number;
   toUpdate: number;
   toDelete: number;
+  needsDeleteConfirmation: boolean;
   categoriesCreated: number;
   errors: Array<{ line: number; message: string }>;
   committed: boolean;
@@ -314,16 +320,20 @@ export class ApiClient {
       this.request<{ url: string }>("/admin/import/source"),
     importHistory: (limit = 20) =>
       this.request<ImportHistoryRow[]>(`/admin/import/history?${qs({ limit })}`),
-    importFile: (file: File, dryRun: boolean) => {
+    importFile: (file: File, dryRun: boolean, confirmDelete?: number) => {
       const fd = new FormData();
       fd.append("file", file);
-      return this.request<ImportReport>(`/admin/import?${qs({ dryRun })}`, {
+      return this.request<ImportReport>(`/admin/import?${qs({ dryRun, confirmDelete })}`, {
         method: "POST",
         body: fd,
       });
     },
-    importUrl: (url: string | undefined, dryRun: boolean) =>
-      this.request<ImportReport>(`/admin/import/url?${qs({ dryRun })}`, {
+    importUrl: (
+      url: string | undefined,
+      dryRun: boolean,
+      confirmDelete?: number,
+    ) =>
+      this.request<ImportReport>(`/admin/import/url?${qs({ dryRun, confirmDelete })}`, {
         method: "POST",
         json: url ? { url } : {},
       }),
