@@ -6,10 +6,10 @@ export async function SidebarFirst() {
   const categories = await withUncachedFallback(api.categories(), []);
 
   return (
-    <aside id="sidebar-first" className="column sidebar">
+    <aside className="column sidebar" id="sidebar-first">
       <div className="section">
         <div className="region region-sidebar-first">
-          <div id="block-block-11" className="block block-block clearfix">
+          <div className="block-block clearfix block" id="block-block-11">
             <h2>Контакти</h2>
             <div className="content">
               <p>
@@ -17,7 +17,9 @@ export async function SidebarFirst() {
                 <br />
                 E-mail:
                 <br />
-                <a href="mailto:magakadem7@gmail.com">magakadem7@gmail.com</a>
+                <a href="mailto:akadem7@iptelecom.net.ua">
+                  akadem7@iptelecom.net.ua
+                </a>
                 <br />
                 <strong>
                   <Link href="/checkout">Форма замовлення</Link>
@@ -27,8 +29,8 @@ export async function SidebarFirst() {
           </div>
 
           <div
+            className="block-menu clearfix block"
             id="block-menu-menu-subject-menu"
-            className="block block-menu clearfix"
           >
             <h2>Тематичний каталог</h2>
             <div className="content">
@@ -37,7 +39,7 @@ export async function SidebarFirst() {
                   <li className="ab-muted">Каталог порожній</li>
                 )}
                 {categories.map((c) => (
-                  <li key={c.id} className="leaf">
+                  <li className="leaf" key={c.id}>
                     <Link href={`/c/${c.slug}`} title={c.nameUa}>
                       {c.nameUa}
                     </Link>

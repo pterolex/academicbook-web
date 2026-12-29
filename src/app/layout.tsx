@@ -28,6 +28,7 @@ const orgJsonLd = {
   url: SITE_URL,
   logo: absoluteUrl("/logo.gif"),
   telephone: "+380993862655",
+  email: "akadem7@iptelecom.net.ua",
   address: {
     "@type": "PostalAddress",
     streetAddress: "вул. Стрітенська, 17",
