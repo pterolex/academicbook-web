@@ -1,7 +1,7 @@
 "use client";
-import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth, type SessionUser } from "@/store/auth";
+import { useEffect } from "react";
+import { type SessionUser, useAuth } from "@/store/auth";
 
 // Client-side route guard. Redirects to /login when signed out, and to "/" when
 // a required role is missing. Returns the user (or null while redirecting) so
@@ -13,14 +13,23 @@ export function useRequireAuth(opts?: {
   const router = useRouter();
   const role = opts?.role;
 
+  // Check the store itself, not `user`: right after a page load `user` is still
+  // the server-rendered null, although the saved session is already restored.
   useEffect(() => {
-    if (!user) {
-      router.replace("/login");
-    } else if (role && user.role !== role) {
-      router.replace("/");
-    }
-  }, [user, router, role]);
+    const check = () => {
+      const current = useAuth.getState().user;
+      if (!current) {
+        router.replace("/login");
+      } else if (role && current.role !== role) {
+        router.replace("/");
+      }
+    };
+    check();
+    return useAuth.subscribe(check);
+  }, [router, role]);
 
-  if (!user || (role && user.role !== role)) return null;
+  if (!user || (role && user.role !== role)) {
+    return null;
+  }
   return user;
 }
