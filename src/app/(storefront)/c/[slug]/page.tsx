@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BookGrid } from "@/components/BookGrid";
+import { BreadcrumbTrail } from "@/components/BreadcrumbTrail";
 import { Pager } from "@/components/Pager";
+import { SortSelect } from "@/components/SortSelect";
 import { api, type Category } from "@/lib/api";
+import { categoryName } from "@/lib/category";
 import { pageUrl, parsePage } from "@/lib/pagination";
 import { noindexMetadata, publicPageMetadata } from "@/lib/seo";
+import { parseSort } from "@/lib/sort";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -29,7 +33,7 @@ export async function generateMetadata({
     return { title: "Сторінку не знайдено" };
   }
 
-  const name = category.nameUa;
+  const name = categoryName(category);
   const title =
     page > 1 ? `${name} — книги, сторінка ${page}` : `${name} — книги`;
   // Sorted and filtered lists repeat the books of the plain ones.
@@ -49,6 +53,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const { slug } = await params;
   const sp = await searchParams;
   const page = parsePage(sp.page);
+  const sort = parseSort(sp.sort);
   if (page === null) {
     notFound();
   }
@@ -57,7 +62,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
     api.books({
       category: slug,
       page: String(page),
-      sort: sp.sort,
+      sort,
       q: sp.q,
     }),
     findCategory(slug),
@@ -68,15 +73,19 @@ export default async function CategoryPage({ params, searchParams }: Props) {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-xl">{category.nameUa}</h1>
-      <p className="text-[color:var(--ab-muted)] text-sm">
-        Знайдено {data.total} книг
-      </p>
+      <BreadcrumbTrail crumbs={[{ label: categoryName(category) }]} />
+      <h1 className="text-xl">{categoryName(category)}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-[color:var(--ab-muted)] text-sm">
+          Книг: {data.total}
+        </p>
+        <SortSelect />
+      </div>
 
       <BookGrid books={data.items} />
 
       <Pager
-        hrefFor={(p) => pageUrl(`/c/${slug}`, p, { sort: sp.sort, q: sp.q })}
+        hrefFor={(p) => pageUrl(`/c/${slug}`, p, { sort, q: sp.q })}
         page={data.page}
         pages={data.pages}
       />

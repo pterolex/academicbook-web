@@ -1,35 +1,29 @@
 import Link from "next/link";
 import type { Book } from "@/lib/api";
+import { titleWithoutAuthor } from "@/lib/book";
 import { AddToCartButton } from "./AddToCartButton";
 
 export function BookCard({ book }: { book: Book }) {
+  const edition = [book.publisher, book.year].filter(Boolean).join(", ");
+
   return (
-    <article
-      className="border rounded-sm p-3 flex flex-col gap-1"
-      style={{
-        background: "var(--ab-paper)",
-        borderColor: "var(--ab-border)",
-      }}
-    >
+    <article className="ab-card">
+      {/* The link covers the whole card; the button sits above it. */}
       <Link
+        className="font-semibold text-base leading-snug after:absolute after:inset-0"
         href={`/book/${encodeURIComponent(book.code)}`}
-        className="font-medium leading-snug"
       >
-        {book.titleUa}
+        {titleWithoutAuthor(book)}
       </Link>
-      {book.author && (
-        <div className="text-sm text-[color:var(--ab-muted)]">{book.author}</div>
+      {book.author && <div className="text-sm">{book.author}</div>}
+      {edition && (
+        <div className="text-[color:var(--ab-muted)] text-sm">{edition}</div>
       )}
-      <div className="text-xs text-[color:var(--ab-muted)]">
-        {book.publisher}
-        {book.city ? `, ${book.city}` : ""}
-        {book.year ? `, ${book.year}` : ""}
-        {book.pages ? `, ${book.pages} с.` : ""}
-        {book.binding ? `, ${book.binding}` : ""}
-      </div>
-      <div className="mt-auto flex items-center justify-between pt-2">
-        <span className="font-semibold">{book.price} ₴</span>
-        <AddToCartButton book={book} />
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3">
+        <span className="font-semibold text-base">{book.price} ₴</span>
+        <div className="relative z-10">
+          <AddToCartButton book={book} />
+        </div>
       </div>
     </article>
   );

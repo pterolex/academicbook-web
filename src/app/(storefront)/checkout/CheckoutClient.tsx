@@ -73,7 +73,8 @@ export function CheckoutClient() {
   if (items.length === 0) {
     return (
       <p>
-        Кошик порожній. <Link href="/">Повернутись до каталогу</Link>.
+        Кошик порожній. <Link href="/">Повернутись до каталогу</Link>. Якщо
+        маєте питання, <Link href="/contacts">зв’яжіться з магазином</Link>.
       </p>
     );
   }

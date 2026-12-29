@@ -4,12 +4,12 @@ import { AdminToolbar } from "@/components/AdminToolbar";
 import { Breadcrumb } from "@/components/Breadcrumb";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { MobileHeader } from "@/components/MobileHeader";
 import { RecaptchaProvider } from "@/components/RecaptchaProvider";
 import { SearchBox } from "@/components/SearchBox";
 import { SidebarFirst } from "@/components/SidebarFirst";
 import { SidebarSecond } from "@/components/SidebarSecond";
 import { TopNav } from "@/components/TopNav";
-import { UserStrip } from "@/components/UserStrip";
 
 // Public storefront is cacheable; revalidate hourly (ISR).
 // Cart/checkout/account pages opt back into force-dynamic individually.
@@ -25,7 +25,7 @@ export default function StorefrontLayout({
       <div className="two-sidebars ab-root">
         <AdminToolbar />
         <AdminOverlay />
-        <UserStrip />
+        <MobileHeader />
         <div id="page-wrapper">
           <div id="page">
             <Header />
@@ -35,10 +35,10 @@ export default function StorefrontLayout({
                 <SidebarFirst />
                 <section className="column" id="content">
                   <div className="ab-section ab-searchbar">
-                    <Breadcrumb />
                     <Suspense fallback={null}>
                       <SearchBox />
                     </Suspense>
+                    <Breadcrumb />
                   </div>
                   <div className="section">{children}</div>
                 </section>

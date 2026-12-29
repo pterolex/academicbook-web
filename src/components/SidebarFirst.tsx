@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { api } from "@/lib/api";
+import { groupCategories } from "@/lib/category";
 import { withUncachedFallback } from "@/lib/uncached-fallback";
+import { CategoryList } from "./CategoryList";
 
 export async function SidebarFirst() {
   const categories = await withUncachedFallback(api.categories(), []);
@@ -34,18 +36,7 @@ export async function SidebarFirst() {
           >
             <h2>Тематичний каталог</h2>
             <div className="content">
-              <ul className="menu">
-                {categories.length === 0 && (
-                  <li className="ab-muted">Каталог порожній</li>
-                )}
-                {categories.map((c) => (
-                  <li className="leaf" key={c.id}>
-                    <Link href={`/c/${c.slug}`} title={c.nameUa}>
-                      {c.nameUa}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <CategoryList groups={groupCategories(categories)} />
             </div>
           </div>
         </div>

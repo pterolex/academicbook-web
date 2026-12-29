@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useBreadcrumb } from "@/store/breadcrumb";
+import { BreadcrumbTrail } from "@/components/BreadcrumbTrail";
 
 const LABELS: Record<string, string> = {
   about: "Про магазин Академкнига",
@@ -11,8 +10,6 @@ const LABELS: Record<string, string> = {
   success: "Підтвердження",
   "physics-math": "Фізико-математична література",
   "history-religion": "Історія, міфологія, релігія",
-  book: "Книга",
-  c: "Категорія",
   cart: "Кошик",
   account: "Кабінет",
   login: "Вхід",
@@ -20,48 +17,21 @@ const LABELS: Record<string, string> = {
   search: "Пошук",
 };
 
-// Segments that have no real page — render as text, not link.
-const NO_LINK = new Set(["book", "c"]);
-
-function label(segment: string): string {
-  return LABELS[segment] ?? decodeURIComponent(segment);
-}
+// Book and category pages show their own trail, with names from the catalogue.
+const OWN_TRAIL = new Set(["book", "c"]);
 
 export function Breadcrumb() {
-  const pathname = usePathname();
-  const overrideTitle = useBreadcrumb((s) => s.title);
-  const segments = pathname.split("/").filter(Boolean);
+  const segments = usePathname().split("/").filter(Boolean);
 
-  if (segments.length === 0) {
+  if (segments.length === 0 || OWN_TRAIL.has(segments[0])) {
     return null;
   }
 
-  const crumbs = segments.map((seg, i) => ({
-    label: label(seg),
-    href: `/${segments.slice(0, i + 1).join("/")}`,
-    last: i === segments.length - 1,
+  const crumbs = segments.map((segment, i) => ({
+    label: LABELS[segment] ?? decodeURIComponent(segment),
     // Unknown segments (old URLs on the 404 page) have no page to link to.
-    noLink: NO_LINK.has(seg) || LABELS[seg] === undefined,
+    href: LABELS[segment] && `/${segments.slice(0, i + 1).join("/")}`,
   }));
 
-  const lastCrumb = crumbs.at(-1);
-  if (overrideTitle && lastCrumb) {
-    lastCrumb.label = overrideTitle;
-  }
-
-  return (
-    <nav aria-label="Хлібні крихти" className="ab-breadcrumb">
-      <Link href="/">Головна</Link>
-      {crumbs.map((c) => (
-        <span key={c.href}>
-          <span className="ab-breadcrumb-sep"> » </span>
-          {c.last || c.noLink ? (
-            <span aria-current={c.last ? "page" : undefined}>{c.label}</span>
-          ) : (
-            <Link href={c.href}>{c.label}</Link>
-          )}
-        </span>
-      ))}
-    </nav>
-  );
+  return <BreadcrumbTrail crumbs={crumbs} />;
 }

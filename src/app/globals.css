@@ -149,31 +149,66 @@ h2 {
   padding: 0 8px;
 }
 
-/* Cart and account links for narrow screens, where the sidebars that hold them
-   are far below the content. Stays in view while scrolling. */
-.ab-userstrip {
+/* Header for narrow screens. It replaces the logo block, the top links and the
+   cart and sign-in boxes, and stays in view while scrolling. */
+.ab-mobilebar {
   display: none;
 }
 @media (max-width: 900px) {
-  .ab-userstrip {
+  .ab-mobilebar {
     position: sticky;
     top: 0;
     z-index: 20;
     display: flex;
+    align-items: center;
     justify-content: space-between;
     background: var(--ab-page);
     border-bottom: 1px solid var(--ab-nav-border);
   }
-  .ab-userstrip a {
+  .ab-mobilebar > button,
+  .ab-mobilebar > a {
     display: flex;
     align-items: center;
-    min-height: 44px;
+    min-height: 52px;
     padding: 0 12px;
+    color: var(--ab-link);
+    white-space: nowrap;
   }
-  /* Keeps fields that get focus clear of the strip */
+  .ab-mobilebar img {
+    width: auto;
+    height: 32px;
+  }
+  .ab-toolbar {
+    position: static;
+  }
+  #content {
+    margin-bottom: 16px;
+  }
+  #header,
+  #navigation,
+  #block-block-cart,
+  #block-block-auth {
+    display: none;
+  }
+  /* Keeps fields that get focus clear of the bar */
   html {
-    scroll-padding-top: 72px;
+    scroll-padding-top: 80px;
   }
+}
+
+/* Book in a list */
+.ab-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  background: var(--ab-paper);
+  border: 1px solid var(--ab-border);
+  border-radius: 2px;
+}
+.ab-card:hover {
+  border-color: var(--ab-h2-border);
 }
 
 /* Header (logo block) */
@@ -185,8 +220,7 @@ h2 {
   border: 0;
 }
 .ab-searchbar {
-  padding-top: 8px;
-  padding-bottom: 8px;
+  padding: 8px 0;
 }
 .ab-breadcrumb {
   margin-bottom: 6px;
@@ -298,25 +332,6 @@ h2 {
 @media (max-width: 640px) {
   body {
     font-size: 15px;
-  }
-  /* Full-width tappable nav rows instead of a cramped wrapped row */
-  .ab-main-menu {
-    flex-direction: column;
-  }
-  .ab-main-menu li {
-    padding: 0;
-    border-right: none;
-    border-bottom: 1px solid var(--ab-nav-border);
-  }
-  .ab-main-menu li:last-child {
-    border-bottom: none;
-  }
-  .ab-main-menu li a {
-    display: flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 10px 12px;
-    font-size: 1em;
   }
   /* Prevent iOS auto-zoom on focus (triggers when input font < 16px) */
   input,
@@ -703,4 +718,60 @@ h2 {
   .ab-overlay-panel {
     border-radius: 0;
   }
+}
+
+/* Full-screen menu opened from the bar */
+.ab-menu {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0 16px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--ab-text);
+  background: var(--ab-page);
+}
+html:has(.ab-menu[open]) {
+  overflow: hidden;
+}
+.ab-menu-top {
+  position: sticky;
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  background: var(--ab-page);
+  border-bottom: 1px solid var(--ab-nav-border);
+}
+.ab-menu a,
+.ab-menu button {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ab-link);
+}
+.ab-menu h2 {
+  margin: 20px 0 4px;
+}
+.ab-menu summary {
+  padding: 10px 0;
+}
+
+/* Catalogue sections, in the sidebar and in the menu */
+.ab-category-group summary {
+  cursor: pointer;
+}
+.sidebar .ab-category-group summary {
+  padding: 4px 0;
+}
+.ab-category-group ul {
+  padding: 0 0 6px 16px;
+  margin: 0;
+  list-style: none;
+}
+.sidebar .ab-category-group li {
+  line-height: 1.7;
+}
+.ab-category-group a[aria-current] {
+  text-decoration: underline;
 }

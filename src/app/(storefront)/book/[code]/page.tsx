@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AddToCartButton } from "@/components/AddToCartButton";
-import { BreadcrumbTitleSetter } from "@/components/BreadcrumbTitleSetter";
+import { BreadcrumbTrail } from "@/components/BreadcrumbTrail";
 import { api, type Book } from "@/lib/api";
+import { bindingName, titleWithoutAuthor } from "@/lib/book";
+import { categoryName } from "@/lib/category";
 import { SITE_URL } from "@/lib/env";
 import { toJsonLd } from "@/lib/json-ld";
 import { publicPageMetadata } from "@/lib/seo";
@@ -18,16 +20,7 @@ async function getBook(code: string): Promise<Book | null> {
   }
 }
 
-const AUTHOR_SEPARATOR = /^\s*-\s+/;
 const TRAILING_PERIOD = /\.\s*$/;
-
-// The catalogue stores titles as "Author - Title".
-function titleWithoutAuthor({ author, titleUa }: Book): string {
-  if (!(author && titleUa.startsWith(author))) {
-    return titleUa;
-  }
-  return titleUa.slice(author.length).replace(AUTHOR_SEPARATOR, "");
-}
 
 function bookSummary(book: Book): string {
   return [
@@ -87,6 +80,7 @@ export default async function BookPage({
     notFound();
   }
 
+  const title = titleWithoutAuthor(book);
   const canonical = `${SITE_URL}/book/${encodeURIComponent(book.code)}`;
   const jsonLd = {
     "@context": "https://schema.org",
@@ -124,7 +118,7 @@ export default async function BookPage({
             {
               "@type": "ListItem",
               position: 2,
-              name: book.category.nameUa,
+              name: categoryName(book.category),
               item: `${SITE_URL}/c/${book.category.slug}`,
             },
           ]
@@ -140,7 +134,6 @@ export default async function BookPage({
 
   return (
     <article className="space-y-3">
-      <BreadcrumbTitleSetter title={book.titleUa} />
       <script
         // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD, escaped by toJsonLd
         dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }}
@@ -151,12 +144,28 @@ export default async function BookPage({
         dangerouslySetInnerHTML={{ __html: toJsonLd(breadcrumbLd) }}
         type="application/ld+json"
       />
-      <h1 className="text-2xl">{book.titleUa}</h1>
-      {book.titleRu && book.titleRu !== book.titleUa && (
+      <BreadcrumbTrail
+        crumbs={[
+          ...(book.category
+            ? [
+                {
+                  href: `/c/${book.category.slug}`,
+                  label: categoryName(book.category),
+                },
+              ]
+            : []),
+          { label: title },
+        ]}
+      />
+      <h1 className="text-2xl">{title}</h1>
+      {book.titleRu && book.titleRu !== title && (
         <div className="text-[color:var(--ab-muted)]">{book.titleRu}</div>
       )}
       {book.author && <p className="text-lg">{book.author}</p>}
-      <p>{buyingSummary(book)}</p>
+      <div className="flex items-center gap-4 py-1">
+        <div className="font-semibold text-2xl">{book.price} ₴</div>
+        <AddToCartButton book={book} />
+      </div>
       <dl
         className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 rounded-sm border p-3 text-sm"
         style={{
@@ -191,7 +200,7 @@ export default async function BookPage({
         {book.binding && (
           <>
             <dt>Обкладинка</dt>
-            <dd>{book.binding}</dd>
+            <dd>{bindingName(book.binding)}</dd>
           </>
         )}
         <dt>Код</dt>
@@ -203,10 +212,7 @@ export default async function BookPage({
           </>
         )}
       </dl>
-      <div className="flex items-center gap-4">
-        <div className="font-semibold text-2xl">{book.price} ₴</div>
-        <AddToCartButton book={book} />
-      </div>
+      <p>{buyingSummary(book)}</p>
     </article>
   );
 }
