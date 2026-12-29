@@ -19,6 +19,7 @@ async function getBook(code: string): Promise<Book | null> {
 }
 
 const AUTHOR_SEPARATOR = /^\s*-\s+/;
+const TRAILING_PERIOD = /\.\s*$/;
 
 // The catalogue stores titles as "Author - Title".
 function titleWithoutAuthor({ author, titleUa }: Book): string {
@@ -38,6 +39,18 @@ function bookSummary(book: Book): string {
   ]
     .filter(Boolean)
     .join(", ");
+}
+
+// One plain sentence with the facts a buyer, or a chatbot answering one, needs.
+function buyingSummary(book: Book): string {
+  const title = titleWithoutAuthor(book).replace(TRAILING_PERIOD, "");
+  const details = [book.author, book.publisher, book.city, book.year]
+    .filter(Boolean)
+    .join(", ");
+  const name = details ? `${title} (${details})` : title;
+  return book.stock > 0
+    ? `${name}: ціна ${book.price} ₴, є в наявності, самовивіз у Києві або доставка Новою поштою.`
+    : `${name}: зараз немає в наявності.`;
 }
 
 export async function generateMetadata({
@@ -143,6 +156,7 @@ export default async function BookPage({
         <div className="text-[color:var(--ab-muted)]">{book.titleRu}</div>
       )}
       {book.author && <p className="text-lg">{book.author}</p>}
+      <p>{buyingSummary(book)}</p>
       <dl
         className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 rounded-sm border p-3 text-sm"
         style={{
