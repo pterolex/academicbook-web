@@ -4,20 +4,19 @@ import { persist } from "zustand/middleware";
 
 export interface CartItem {
   code: string;
-  titleUa: string;
-  titleRu: string;
   price: number;
   qty: number;
   stock: number;
+  titleRu: string;
+  titleUa: string;
 }
 
 interface CartState {
-  items: CartItem[];
   add: (item: Omit<CartItem, "qty">, qty?: number) => void;
+  clear: () => void;
+  items: CartItem[];
   remove: (code: string) => void;
   setQty: (code: string, qty: number) => void;
-  clear: () => void;
-  count: () => number;
   subtotal: () => number;
 }
 
@@ -33,7 +32,7 @@ export const useCart = create<CartState>()(
               items: s.items.map((i) =>
                 i.code === item.code
                   ? { ...i, qty: Math.min(i.stock, i.qty + qty) }
-                  : i,
+                  : i
               ),
             };
           }
@@ -49,14 +48,18 @@ export const useCart = create<CartState>()(
             .map((i) =>
               i.code === code
                 ? { ...i, qty: Math.max(1, Math.min(i.stock, qty)) }
-                : i,
+                : i
             )
             .filter((i) => i.qty > 0),
         })),
       clear: () => set({ items: [] }),
-      count: () => get().items.reduce((s, i) => s + i.qty, 0),
       subtotal: () => get().items.reduce((s, i) => s + i.qty * i.price, 0),
     }),
-    { name: "ab-cart" },
-  ),
+    { name: "ab-cart" }
+  )
 );
+
+// A selector, not a store method: a method reads the saved cart during
+// hydration, when React expects the empty one the server rendered.
+export const cartCount = ({ items }: CartState): number =>
+  items.reduce((sum, i) => sum + i.qty, 0);

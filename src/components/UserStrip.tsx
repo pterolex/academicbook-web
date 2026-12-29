@@ -1,10 +1,10 @@
 "use client";
 import Link from "next/link";
 import { useAuth } from "@/store/auth";
-import { useCart } from "@/store/cart";
+import { cartCount, useCart } from "@/store/cart";
 
 export function UserStrip() {
-  const count = useCart((s) => s.count());
+  const count = useCart(cartCount);
   const user = useAuth((s) => s.user);
 
   return (
