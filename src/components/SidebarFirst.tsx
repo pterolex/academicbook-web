@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { api } from "@/lib/api";
 import { groupCategories } from "@/lib/category";
 import { withUncachedFallback } from "@/lib/uncached-fallback";
@@ -22,10 +21,6 @@ export async function SidebarFirst() {
                 <a href="mailto:akadem7@iptelecom.net.ua">
                   akadem7@iptelecom.net.ua
                 </a>
-                <br />
-                <strong>
-                  <Link href="/checkout">Форма замовлення</Link>
-                </strong>
               </p>
             </div>
           </div>

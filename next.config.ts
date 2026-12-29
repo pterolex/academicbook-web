@@ -18,6 +18,8 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       { source: "/node/320", destination: "/", permanent: true },
+      // Old order and question form, dropped on the new site.
+      { source: "/node/10765", destination: "/contacts", permanent: true },
     ];
   },
 };
