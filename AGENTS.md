@@ -1,3 +1,105 @@
+# AGENTS.md
+
+Instructions for coding agents working on `academicbook-web`, the storefront and admin dashboard of
+AcademicBook, a Ukrainian online bookstore. Next.js 16 App Router, React 19, Tailwind 4.
+
+The API is a separate repository, `academicbook-api`, usually checked out next to this one. A feature
+that spans both needs a branch and a pull request in each. See `README.md` for setup and environment
+variables. General code style is in the second half of this file.
+
+## One worktree per thread
+
+Every thread that changes code works in its own git worktree. The main checkout often holds someone's
+uncommitted work, so do not edit, switch branches, stash or reset there.
+
+- Read-only threads (questions, reviews) do not need a worktree.
+- If the thread already runs in its own worktree, use it. Do not create a second one.
+- Never work in another thread's worktree.
+
+Create one from the main checkout, with a short `THREAD` name for the task. Always branch from
+`origin/main`:
+
+```bash
+THREAD=order-export
+WORKTREE=../worktrees/$THREAD/academicbook-web
+git fetch origin
+git worktree add "$WORKTREE" -b "feat/$THREAD" origin/main
+cp .env.local "$WORKTREE/.env.local"
+cd "$WORKTREE"
+pnpm install --frozen-lockfile
+```
+
+If you also change the API, put its worktree at `../worktrees/$THREAD/academicbook-api`.
+
+If port 3000 is taken, use another, and start the API with `WEB_ORIGIN` set to the same address:
+
+```bash
+NEXT_PUBLIC_API_URL=http://localhost:3011 API_URL_SERVER=http://localhost:3011 pnpm dev -p 3010
+```
+
+Once the branch is merged, or the user says to drop it, run `git worktree remove "$WORKTREE"` from the
+main checkout. If git refuses because of uncommitted changes, ask the user. Do not use `--force`.
+Remove only worktrees that your thread created.
+
+## Commands
+
+Use pnpm and Node 24, the version in Docker.
+
+| Task | Command |
+|------|---------|
+| Dev server | `pnpm dev` |
+| Type check | `pnpm exec tsc --noEmit` |
+| Lint without changes | `pnpm exec biome check <files>` |
+| Build | `pnpm build` |
+
+There are no automated tests and no CI in this repo.
+
+The project has older lint errors, and `pnpm fix` rewrites files across all of it. A Claude Code hook in
+`.claude/settings.json` runs it after every edit, and the pre-commit hook fixes staged files. Check
+`git diff --stat` before committing and leave out files you did not mean to change.
+
+## Conventions
+
+- **Server Components by default.** Add `"use client"` only for state, effects or browser APIs. The
+  usual split is `page.tsx` on the server with a `*Client.tsx` beside it.
+- **API calls:** no `fetch` in components.
+  - Catalogue reads on the server: `src/lib/api.ts`.
+  - Sign-in, orders and admin calls in the browser: `src/lib/ApiClient.ts` through `useApi()`, wrapped
+    in a hook in `src/hooks/`.
+- **API types** in those two files are written by hand. Update them when an API response changes. The API
+  rejects unknown request fields, so deploy its side of a new field first.
+- **Caching:** storefront pages revalidate hourly. Wrap reads that have a fallback in
+  `withUncachedFallback`, so an API outage does not get cached as an empty page.
+- **State:** Zustand stores in `src/store/`. Forms use Formik with Yup.
+- **Text** shown to customers and admins is in Ukrainian.
+- **Old URLs:** `src/proxy.ts` and `next.config.ts` redirect links from the old Drupal site. Search
+  engines still use them, so do not remove or change one without asking.
+- **Next.js 16** differs from older versions (for example, `proxy.ts` replaces `middleware.ts`). Check
+  the current docs rather than relying on memory.
+
+## Environment variables and secrets
+
+- Never commit `.env.local`, and never print its values.
+- `NEXT_PUBLIC_*` values are public and fixed at build time. Never put a secret in one.
+- A new variable goes into `README.md`. If it is `NEXT_PUBLIC_*`, also add it as `ARG` and `ENV` in the
+  `Dockerfile`.
+- `INTERNAL_API_KEY` must be the same here and in the API.
+
+## Before you finish
+
+1. Run the type check and `pnpm build`.
+2. Try the changed page in a browser.
+3. Read the full `git diff` for unrelated changes.
+4. Say what you checked and what you could not.
+
+## Git
+
+- Branches: `feat/...`, `fix/...`, `refactor/...`, `chore/...`.
+- Commits: `type(scope): what changed`, for example `fix(seo): redirect old info pages`.
+- Commit, push or open a pull request only when the user asks. Never push straight to `main`.
+- When a change spans both repos, link the two pull requests and say which one to deploy first, usually
+  the API.
+
 # Ultracite Code Standards
 
 This project uses **Ultracite**, a zero-config preset that enforces strict code quality standards through automated formatting and linting.
