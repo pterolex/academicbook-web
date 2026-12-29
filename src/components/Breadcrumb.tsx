@@ -32,17 +32,21 @@ export function Breadcrumb() {
   const overrideTitle = useBreadcrumb((s) => s.title);
   const segments = pathname.split("/").filter(Boolean);
 
-  if (segments.length === 0) return null;
+  if (segments.length === 0) {
+    return null;
+  }
 
   const crumbs = segments.map((seg, i) => ({
     label: label(seg),
-    href: "/" + segments.slice(0, i + 1).join("/"),
+    href: `/${segments.slice(0, i + 1).join("/")}`,
     last: i === segments.length - 1,
-    noLink: NO_LINK.has(seg),
+    // Unknown segments (old URLs on the 404 page) have no page to link to.
+    noLink: NO_LINK.has(seg) || LABELS[seg] === undefined,
   }));
 
-  if (overrideTitle) {
-    crumbs[crumbs.length - 1].label = overrideTitle;
+  const lastCrumb = crumbs.at(-1);
+  if (overrideTitle && lastCrumb) {
+    lastCrumb.label = overrideTitle;
   }
 
   return (
