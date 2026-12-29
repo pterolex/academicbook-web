@@ -5,13 +5,20 @@ export const SITE_NAME = 'Книжковий магазин "Академкни�
 export const SITE_DESCRIPTION =
   "Книжковий магазин «Академкнига № 7», Київ. Близько 8000 видань, спеціалізація — фізико-математична література.";
 export const SITE_LOCALE = "uk_UA";
+// Setting openGraph on a page drops the image inherited from the root layout,
+// so pages without their own image name the default one.
+const DEFAULT_OG_IMAGE = "/opengraph-image";
+
+const ABSOLUTE_URL = /^https?:\/\//i;
 
 export function canonicalPath(path: string): string {
   return path.startsWith("/") ? path : `/${path}`;
 }
 
 export function absoluteUrl(pathOrUrl: string): string {
-  if (/^https?:\/\//i.test(pathOrUrl)) return pathOrUrl;
+  if (ABSOLUTE_URL.test(pathOrUrl)) {
+    return pathOrUrl;
+  }
   return `${SITE_URL}${canonicalPath(pathOrUrl)}`;
 }
 
@@ -33,7 +40,7 @@ export function openGraphMetadata({
     url: absoluteUrl(path),
     title,
     description,
-    images: images?.map(absoluteUrl),
+    images: (images ?? [DEFAULT_OG_IMAGE]).map(absoluteUrl),
   };
 }
 

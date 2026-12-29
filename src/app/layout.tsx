@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { SITE_URL } from "@/lib/env";
-import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/seo";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
+import { SITE_URL } from "@/lib/env";
+import { toJsonLd } from "@/lib/json-ld";
+import { absoluteUrl, SITE_DESCRIPTION, SITE_NAME } from "@/lib/seo";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -25,11 +26,29 @@ const orgJsonLd = {
   name: SITE_NAME,
   description: SITE_DESCRIPTION,
   url: SITE_URL,
+  logo: absoluteUrl("/logo.gif"),
+  telephone: "+380993862655",
   address: {
     "@type": "PostalAddress",
+    streetAddress: "вул. Стрітенська, 17",
     addressLocality: "Київ",
     addressCountry: "UA",
   },
+  // Keep in step with the hours on the contacts page.
+  openingHoursSpecification: [
+    {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      opens: "10:00",
+      closes: "19:00",
+    },
+    {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: "Saturday",
+      opens: "10:00",
+      closes: "16:00",
+    },
+  ],
 };
 
 export default function RootLayout({
@@ -41,8 +60,9 @@ export default function RootLayout({
     <html lang="uk">
       <body>
         <script
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD, escaped by toJsonLd
+          dangerouslySetInnerHTML={{ __html: toJsonLd(orgJsonLd) }}
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
         />
         {children}
         <GoogleAnalytics />

@@ -98,9 +98,7 @@ async function redirectLegacy(
   return NextResponse.redirect(dest, 301);
 }
 
-export function middleware(
-  req: NextRequest
-): NextResponse | Promise<NextResponse> {
+export function proxy(req: NextRequest): NextResponse | Promise<NextResponse> {
   // pathname may be percent-encoded for non-ASCII; decode safely.
   let path = req.nextUrl.pathname;
   try {

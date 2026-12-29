@@ -5,8 +5,8 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
+      // Private pages are noindex. Blocking them here would hide that from Google.
       allow: "/",
-      disallow: ["/admin", "/account", "/checkout", "/cart", "/login", "/register"],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL,

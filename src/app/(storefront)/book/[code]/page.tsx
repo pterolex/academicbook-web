@@ -4,6 +4,7 @@ import { AddToCartButton } from "@/components/AddToCartButton";
 import { BreadcrumbTitleSetter } from "@/components/BreadcrumbTitleSetter";
 import { api, type Book } from "@/lib/api";
 import { SITE_URL } from "@/lib/env";
+import { toJsonLd } from "@/lib/json-ld";
 import { publicPageMetadata } from "@/lib/seo";
 
 async function getBook(code: string): Promise<Book | null> {
@@ -18,12 +19,6 @@ async function getBook(code: string): Promise<Book | null> {
 }
 
 const AUTHOR_SEPARATOR = /^\s*-\s+/;
-const LESS_THAN = /</g;
-
-// Escapes "<" so that a title containing "</script>" cannot end the script tag.
-function toJsonLd(data: object): string {
-  return JSON.stringify(data).replace(LESS_THAN, "\\u003c");
-}
 
 // The catalogue stores titles as "Author - Title".
 function titleWithoutAuthor({ author, titleUa }: Book): string {
@@ -31,6 +26,18 @@ function titleWithoutAuthor({ author, titleUa }: Book): string {
     return titleUa;
   }
   return titleUa.slice(author.length).replace(AUTHOR_SEPARATOR, "");
+}
+
+function bookSummary(book: Book): string {
+  return [
+    book.author,
+    titleWithoutAuthor(book),
+    book.publisher,
+    book.city,
+    book.year ? String(book.year) : null,
+  ]
+    .filter(Boolean)
+    .join(", ");
 }
 
 export async function generateMetadata({
@@ -44,16 +51,8 @@ export async function generateMetadata({
     return { title: "Книгу не знайдено" };
   }
 
-  const title = titleWithoutAuthor(book);
-  const titleParts = [title, book.author].filter(Boolean);
-  const descParts = [
-    book.author,
-    title,
-    book.publisher,
-    book.city,
-    book.year ? String(book.year) : null,
-  ].filter(Boolean);
-  const description = `${descParts.join(", ")}. Купити в магазині «Академкнига», Київ.`;
+  const titleParts = [titleWithoutAuthor(book), book.author].filter(Boolean);
+  const description = `${bookSummary(book)}. Купити в магазині «Академкнига», Київ.`;
   const canonical = `/book/${encodeURIComponent(book.code)}`;
 
   return publicPageMetadata({
@@ -78,15 +77,17 @@ export default async function BookPage({
   const canonical = `${SITE_URL}/book/${encodeURIComponent(book.code)}`;
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "Book",
+    // Google shows prices only for Product; Book adds the author and pages.
+    "@type": ["Product", "Book"],
     name: titleWithoutAuthor(book),
+    description: bookSummary(book),
+    sku: book.code,
     ...(book.author
       ? { author: { "@type": "Person", name: book.author } }
       : {}),
     ...(book.publisher ? { publisher: book.publisher } : {}),
     ...(book.year ? { datePublished: String(book.year) } : {}),
     ...(book.pages ? { numberOfPages: book.pages } : {}),
-    inLanguage: "uk",
     url: canonical,
     ...(book.coverUrl ? { image: book.coverUrl } : {}),
     offers: {
