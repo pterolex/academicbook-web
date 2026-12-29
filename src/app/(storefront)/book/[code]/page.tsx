@@ -1,18 +1,36 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { AddToCartButton } from "@/components/AddToCartButton";
+import { BreadcrumbTitleSetter } from "@/components/BreadcrumbTitleSetter";
 import { api, type Book } from "@/lib/api";
 import { SITE_URL } from "@/lib/env";
 import { publicPageMetadata } from "@/lib/seo";
-import { AddToCartButton } from "@/components/AddToCartButton";
-import { BreadcrumbTitleSetter } from "@/components/BreadcrumbTitleSetter";
 
 async function getBook(code: string): Promise<Book | null> {
   try {
     return await api.bookByCode(code);
   } catch (e) {
-    if ((e as Error & { status?: number }).status === 404) return null;
+    if ((e as Error & { status?: number }).status === 404) {
+      return null;
+    }
     throw e;
   }
+}
+
+const AUTHOR_SEPARATOR = /^\s*-\s+/;
+const LESS_THAN = /</g;
+
+// Escapes "<" so that a title containing "</script>" cannot end the script tag.
+function toJsonLd(data: object): string {
+  return JSON.stringify(data).replace(LESS_THAN, "\\u003c");
+}
+
+// The catalogue stores titles as "Author - Title".
+function titleWithoutAuthor({ author, titleUa }: Book): string {
+  if (!(author && titleUa.startsWith(author))) {
+    return titleUa;
+  }
+  return titleUa.slice(author.length).replace(AUTHOR_SEPARATOR, "");
 }
 
 export async function generateMetadata({
@@ -22,12 +40,15 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { code } = await params;
   const book = await getBook(code);
-  if (!book) return { title: "Книгу не знайдено" };
+  if (!book) {
+    return { title: "Книгу не знайдено" };
+  }
 
-  const titleParts = [book.titleUa, book.author].filter(Boolean);
+  const title = titleWithoutAuthor(book);
+  const titleParts = [title, book.author].filter(Boolean);
   const descParts = [
     book.author,
-    book.titleUa,
+    title,
     book.publisher,
     book.city,
     book.year ? String(book.year) : null,
@@ -50,14 +71,18 @@ export default async function BookPage({
 }) {
   const { code } = await params;
   const book = await getBook(code);
-  if (!book) notFound();
+  if (!book) {
+    notFound();
+  }
 
   const canonical = `${SITE_URL}/book/${encodeURIComponent(book.code)}`;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Book",
-    name: book.titleUa,
-    ...(book.author ? { author: { "@type": "Person", name: book.author } } : {}),
+    name: titleWithoutAuthor(book),
+    ...(book.author
+      ? { author: { "@type": "Person", name: book.author } }
+      : {}),
     ...(book.publisher ? { publisher: book.publisher } : {}),
     ...(book.year ? { datePublished: String(book.year) } : {}),
     ...(book.pages ? { numberOfPages: book.pages } : {}),
@@ -103,12 +128,14 @@ export default async function BookPage({
     <article className="space-y-3">
       <BreadcrumbTitleSetter title={book.titleUa} />
       <script
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD, escaped by toJsonLd
+        dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }}
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <script
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD, escaped by toJsonLd
+        dangerouslySetInnerHTML={{ __html: toJsonLd(breadcrumbLd) }}
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
       />
       <h1 className="text-2xl">{book.titleUa}</h1>
       {book.titleRu && book.titleRu !== book.titleUa && (
@@ -116,7 +143,7 @@ export default async function BookPage({
       )}
       {book.author && <p className="text-lg">{book.author}</p>}
       <dl
-        className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm border p-3 rounded-sm"
+        className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 rounded-sm border p-3 text-sm"
         style={{
           borderColor: "var(--ab-border)",
           background: "var(--ab-paper)",
@@ -162,7 +189,7 @@ export default async function BookPage({
         )}
       </dl>
       <div className="flex items-center gap-4">
-        <div className="text-2xl font-semibold">{book.price} ₴</div>
+        <div className="font-semibold text-2xl">{book.price} ₴</div>
         <AddToCartButton book={book} />
       </div>
     </article>

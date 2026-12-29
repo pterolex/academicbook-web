@@ -9,6 +9,21 @@ const API =
 // Old Drupal taxonomy prefixes (decoded Cyrillic) that map to a category.
 const TOPIC_PREFIXES = ["/тема/", "/topic/"];
 
+// Topics misspelled on the old site, mapped to the category name.
+const TOPIC_ALIASES = new Map([
+  ["георгафія", "географія"],
+  ["міждисциплінарна літерарура", "міждисциплінарна література"],
+]);
+
+// Old info pages with a Cyrillic address, in lower case.
+const INFO_PAGES = new Map([
+  ["контакти", "/contacts"],
+  ["фізико-математична-література", "/physics-math"],
+  ["історія-міфологія-релігія", "/history-religion"],
+  ["про-магазин-академкнига", "/about"],
+  ["о-магазине-академкнига-0", "/about"],
+]);
+
 const TRAILING_SLASHES = /\/+$/;
 const CYRILLIC = /[Ѐ-ӿ]/;
 
@@ -37,7 +52,7 @@ async function findSlug(term: string): Promise<string | null> {
     throw new Error(`API ${res.status}`);
   }
   const cats: Category[] = await res.json();
-  const t = norm(term);
+  const t = TOPIC_ALIASES.get(norm(term)) ?? norm(term);
   const hit = cats.find(
     (c) => norm(c.nameUa) === t || (c.nameRu && norm(c.nameRu) === t)
   );
@@ -110,6 +125,10 @@ export function middleware(
   const seg = path.replace(/^\/+|\/+$/g, "");
   if (seg && !seg.includes("/") && CYRILLIC.test(seg)) {
     return redirectLegacy(req, async () => {
+      const infoPage = INFO_PAGES.get(seg.toLowerCase());
+      if (infoPage) {
+        return infoPage;
+      }
       const code = await resolveBook(seg);
       return code && `/book/${encodeURIComponent(code)}`;
     });
