@@ -1,9 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRequireAuth } from "@/hooks/useRequireAuth";
-import { useMyOrders } from "@/hooks/useMyOrders";
 import { useLogout } from "@/hooks/useLogout";
+import { useMyOrders } from "@/hooks/useMyOrders";
+import { useRequireAuth } from "@/hooks/useRequireAuth";
+import { ORDER_STATUS_LABEL } from "@/lib/order-status";
 
 export function AccountClient() {
   const user = useRequireAuth();
@@ -11,19 +12,22 @@ export function AccountClient() {
   const router = useRouter();
   const orders = useMyOrders();
 
-  if (!user) return null;
+  if (!user) {
+    return null;
+  }
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="text-xl">Кабінет: {user.name ?? user.email}</h1>
         <button
+          className="border px-3 py-1 text-sm"
           onClick={async () => {
             await logout();
             router.push("/");
           }}
-          className="text-sm border px-3 py-1"
           style={{ borderColor: "var(--ab-border)" }}
+          type="button"
         >
           Вийти
         </button>
@@ -35,20 +39,24 @@ export function AccountClient() {
         <ul className="space-y-2">
           {orders.map((o) => (
             <li
+              className="rounded-sm border p-3"
               key={o.id}
-              className="border p-3 rounded-sm"
-              style={{ borderColor: "var(--ab-border)", background: "var(--ab-paper)" }}
+              style={{
+                borderColor: "var(--ab-border)",
+                background: "var(--ab-paper)",
+              }}
             >
               <div className="flex justify-between text-sm">
                 <span>#{o.code}</span>
                 <span>{new Date(o.createdAt).toLocaleDateString("uk")}</span>
               </div>
               <div className="text-sm">
-                Статус: {o.status} · {Number(o.subtotal).toFixed(2)} ₴
+                {ORDER_STATUS_LABEL[o.status]}, {Number(o.subtotal).toFixed(2)}{" "}
+                ₴
               </div>
-              <ul className="text-xs text-[color:var(--ab-muted)] mt-1">
-                {o.items.map((i, idx) => (
-                  <li key={idx}>
+              <ul className="mt-1 text-[color:var(--ab-muted)] text-xs">
+                {o.items.map((i) => (
+                  <li key={i.id}>
                     {i.titleUa} × {i.qty}
                   </li>
                 ))}

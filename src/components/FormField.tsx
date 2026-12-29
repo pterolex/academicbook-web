@@ -1,5 +1,7 @@
 "use client";
-import { ErrorMessage, useField } from "formik";
+import { useField } from "formik";
+import type { HTMLInputTypeAttribute } from "react";
+import { useId } from "react";
 
 export const inputStyle = {
   borderColor: "var(--ab-border)",
@@ -9,11 +11,13 @@ export const inputStyle = {
 export const inputClass = "w-full border px-3 py-2 rounded-sm";
 
 export interface FormFieldProps {
-  name: string;
+  // Tells the browser which saved value to offer, such as "email".
+  autoComplete?: string;
   label: string;
-  type?: string;
+  name: string;
   required?: boolean;
   textarea?: boolean;
+  type?: HTMLInputTypeAttribute;
 }
 
 // Single Formik field: label + input/textarea + error message. Used by every
@@ -21,22 +25,40 @@ export interface FormFieldProps {
 export function FormField({
   name,
   label,
+  autoComplete,
   type = "text",
   required = false,
   textarea = false,
 }: FormFieldProps) {
-  const [field] = useField(name);
+  const [field, meta] = useField<string>(name);
+  const id = useId();
+  const error = meta.touched ? meta.error : undefined;
+  const control = {
+    ...field,
+    "aria-describedby": error ? `${id}-error` : undefined,
+    "aria-invalid": Boolean(error),
+    "aria-required": required,
+    autoComplete,
+    className: inputClass,
+    id,
+    style: inputStyle,
+  };
+
   return (
-    <label className="block text-sm">
-      <span className="block mb-1">
+    <div className="text-sm">
+      <label className="mb-1 block" htmlFor={id}>
         {label} {required && <span style={{ color: "#c0392b" }}>*</span>}
-      </span>
+      </label>
       {textarea ? (
-        <textarea {...field} rows={3} className={inputClass} style={inputStyle} />
+        <textarea {...control} rows={3} />
       ) : (
-        <input {...field} type={type} className={inputClass} style={inputStyle} />
+        <input {...control} type={type} />
       )}
-      <ErrorMessage name={name} component="div" className="text-xs text-red-600" />
-    </label>
+      {error && (
+        <div className="text-red-600 text-xs" id={`${id}-error`}>
+          {error}
+        </div>
+      )}
+    </div>
   );
 }

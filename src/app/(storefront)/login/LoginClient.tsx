@@ -1,16 +1,17 @@
 "use client";
-import { useRouter } from "next/navigation";
+import { Form, Formik } from "formik";
 import Link from "next/link";
-import { Formik, Form } from "formik";
-import * as Yup from "yup";
+import { useRouter } from "next/navigation";
 import { useGoogleReCaptcha } from "react-google-recaptcha-v3";
-import { useAuth } from "@/store/auth";
-import { useApi } from "@/hooks/useApi";
+import { object, string } from "yup";
 import { FormField } from "@/components/FormField";
+import { useApi } from "@/hooks/useApi";
+import { errorMessage } from "@/lib/error-message";
+import { useAuth } from "@/store/auth";
 
-const Schema = Yup.object({
-  email: Yup.string().email("Невірний e-mail").required("Обов'язково"),
-  password: Yup.string().min(8, "Мін. 8 символів").required("Обов'язково"),
+const Schema = object({
+  email: string().email("Невірний e-mail").required("Обов'язково"),
+  password: string().min(8, "Мін. 8 символів").required("Обов'язково"),
 });
 
 interface Values {
@@ -27,7 +28,6 @@ export function LoginClient() {
   return (
     <Formik<Values>
       initialValues={{ email: "", password: "" }}
-      validationSchema={Schema}
       onSubmit={async (values, helpers) => {
         helpers.setStatus(null);
         try {
@@ -41,21 +41,37 @@ export function LoginClient() {
           setAuth({ accessToken, user });
           router.push("/account");
         } catch (e) {
-          helpers.setStatus((e as Error).message || "Невірні дані");
+          helpers.setStatus(errorMessage(e));
         }
       }}
+      validationSchema={Schema}
     >
       {({ isSubmitting, status }) => (
-        <Form className="space-y-3 max-w-md">
+        <Form className="max-w-md space-y-3">
           <h1 className="text-xl">Вхід</h1>
-          {status && <div style={{ color: "#c0392b" }}>{status}</div>}
-          <FormField name="email" label="E-mail" type="email" required />
-          <FormField name="password" label="Пароль" type="password" required />
+          {status && (
+            <div role="alert" style={{ color: "#c0392b" }}>
+              {status}
+            </div>
+          )}
+          <FormField
+            autoComplete="email"
+            label="E-mail"
+            name="email"
+            required
+            type="email"
+          />
+          <FormField
+            autoComplete="current-password"
+            label="Пароль"
+            name="password"
+            required
+            type="password"
+          />
           <button
-            type="submit"
+            className="ab-btn-primary"
             disabled={isSubmitting}
-            className="px-4 py-2 rounded-sm text-white disabled:opacity-50"
-            style={{ background: "var(--ab-accent)" }}
+            type="submit"
           >
             {isSubmitting ? "Вхід…" : "Увійти"}
           </button>

@@ -5,5 +5,9 @@ export const dynamic = "force-dynamic";
 export const metadata = noindexMetadata("Оформлення замовлення");
 
 export default function CheckoutPage() {
-  return <CheckoutClient />;
+  return (
+    <div className="ab-checkout">
+      <CheckoutClient />
+    </div>
+  );
 }

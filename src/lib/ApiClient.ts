@@ -7,8 +7,8 @@ import type { SessionUser } from "@/store/auth";
 // constructor so the same class works in tests with a mock config.
 
 export interface ApiError extends Error {
-  status?: number;
   body?: unknown;
+  status?: number;
 }
 
 export interface AuthResult {
@@ -23,47 +23,47 @@ export interface LoginInput {
 }
 
 export interface RegisterInput {
-  name: string;
-  surname: string;
-  fatherName?: string;
   email: string;
-  phone: string;
+  fatherName?: string;
+  name: string;
   password: string;
+  phone: string;
   recaptchaToken: string;
+  surname: string;
 }
 
 export type DeliveryType = "pickup" | "novaposhta";
 
 // A city or a branch, identified by Nova Poshta's own ID.
 export interface DeliveryPoint {
-  ref: string;
   name: string;
+  ref: string;
 }
 
 export interface OrderInput {
-  name: string;
-  surname: string;
-  fatherName?: string;
-  email: string;
-  phone: string;
-  deliveryType: DeliveryType;
   city?: string;
   cityRef?: string;
+  createAccountPassword?: string;
+  deliveryType: DeliveryType;
+  email: string;
+  fatherName?: string;
+  items: Array<{ code: string; qty: number }>;
+  name: string;
+  notes?: string;
+  phone: string;
+  recaptchaToken: string;
+  surname: string;
   warehouse?: string;
   warehouseRef?: string;
-  notes?: string;
-  createAccountPassword?: string;
-  items: Array<{ code: string; qty: number }>;
-  recaptchaToken: string;
 }
 
 export interface MyOrder {
-  id: string;
   code: string;
   createdAt: string;
+  id: string;
+  items: Array<{ id: string; titleUa: string; qty: number; price: string }>;
+  status: OrderStatus;
   subtotal: string | number;
-  status: string;
-  items: Array<{ titleUa: string; qty: number; price: string }>;
 }
 
 export type OrderStatus =
@@ -74,47 +74,47 @@ export type OrderStatus =
   | "CANCELLED";
 
 export interface AdminOrder {
-  id: string;
-  code: string;
-  name: string;
-  surname: string | null;
-  fatherName: string | null;
-  email: string;
-  phone: string;
-  notes: string | null;
-  deliveryType: DeliveryType;
   city: string | null;
+  code: string;
+  createdAt: string;
+  deliveryType: DeliveryType;
+  email: string;
+  fatherName: string | null;
+  id: string;
+  items: Array<{ id: string; titleUa: string; qty: number }>;
+  name: string;
+  notes: string | null;
+  phone: string;
+  status: OrderStatus;
+  subtotal: string;
+  surname: string | null;
   warehouse: string | null;
   warehouseRef: string | null;
-  subtotal: string;
-  status: OrderStatus;
-  createdAt: string;
-  items: Array<{ titleUa: string; qty: number }>;
 }
 
 export interface AdminBook {
-  id: string;
-  code: string;
-  titleUa: string;
   author: string | null;
-  publisher: string | null;
-  price: string;
-  stock: number;
   category?: { nameUa: string };
+  code: string;
+  id: string;
+  price: string;
+  publisher: string | null;
+  stock: number;
+  titleUa: string;
 }
 
 export interface AdminBooksPage {
   items: AdminBook[];
-  total: number;
   page: number;
   pageSize: number;
+  total: number;
 }
 
 export interface AdminCategory {
-  id: string;
-  slug: string;
-  nameUa: string;
   bookCount: number;
+  id: string;
+  nameUa: string;
+  slug: string;
 }
 
 export interface DateRange {
@@ -123,7 +123,6 @@ export interface DateRange {
 }
 
 export interface Stats {
-  range: DateRange;
   kpis: {
     revenueToday: string | number;
     revenue7d: string | number;
@@ -135,10 +134,6 @@ export interface Stats {
     lowStockCount: number;
     newCustomers7d: number;
   };
-  revenueByDay: Array<{ day: string; revenue: number; orders: number }>;
-  ordersByStatus: Array<{ status: string; count: number }>;
-  topBooks: Array<{ titleUa: string; code: string; units: number; revenue: number }>;
-  topCategories: Array<{ nameUa: string; units: number; revenue: number }>;
   newOrders: Array<{
     id: string;
     code: string;
@@ -151,61 +146,73 @@ export interface Stats {
     status: string;
     createdAt: string;
   }>;
+  ordersByStatus: Array<{ status: string; count: number }>;
+  range: DateRange;
+  revenueByDay: Array<{ day: string; revenue: number; orders: number }>;
+  topBooks: Array<{
+    titleUa: string;
+    code: string;
+    units: number;
+    revenue: number;
+  }>;
+  topCategories: Array<{ nameUa: string; units: number; revenue: number }>;
 }
 
 export interface ImportReport {
+  categoriesCreated: number;
+  committed: boolean;
+  errors: Array<{ line: number; message: string }>;
+  needsDeleteConfirmation: boolean;
   parsed: number;
   toCreate: number;
-  toUpdate: number;
   toDelete: number;
-  needsDeleteConfirmation: boolean;
-  categoriesCreated: number;
-  errors: Array<{ line: number; message: string }>;
-  committed: boolean;
+  toUpdate: number;
 }
 
 export interface ImportHistoryRow {
-  id: string;
-  source: "url" | "file" | string;
-  url: string | null;
-  fileName: string | null;
-  parsed: number;
-  toCreate: number;
-  toUpdate: number;
-  toDelete: number;
   categoriesCreated: number;
-  errorsCount: number;
-  errors: Array<{ line: number; message: string }> | null;
   committed: boolean;
-  durationMs: number | null;
   createdAt: string;
+  durationMs: number | null;
+  errors: Array<{ line: number; message: string }> | null;
+  errorsCount: number;
+  fileName: string | null;
+  id: string;
+  parsed: number;
+  source: "url" | "file" | string;
+  toCreate: number;
+  toDelete: number;
+  toUpdate: number;
+  url: string | null;
 }
 
 interface RequestOpts extends Omit<RequestInit, "body"> {
-  json?: unknown;
   body?: BodyInit;
+  json?: unknown;
 }
 
 function qs(
-  params: Record<string, string | number | boolean | undefined>,
+  params: Record<string, string | number | boolean | undefined>
 ): string {
   const sp = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) {
-    if (v !== undefined) sp.set(k, String(v));
+    if (v !== undefined) {
+      sp.set(k, String(v));
+    }
   }
   return sp.toString();
 }
 
 export interface ApiClientConfig {
   baseUrl: string;
-  token?: string | null;
+  // Called when refresh fails (refresh cookie missing/expired) — the session is
+  // dead and the caller should clear auth state / redirect to login.
+  onAuthExpired?: () => void;
   // Called with the new access token after a successful silent refresh, so the
   // caller can persist it (e.g. into the auth store). The client also updates
   // its own token for retried/subsequent requests.
   onTokenRefreshed?: (token: string) => void;
-  // Called when refresh fails (refresh cookie missing/expired) — the session is
-  // dead and the caller should clear auth state / redirect to login.
-  onAuthExpired?: () => void;
+  token?: string | null;
 }
 
 export class ApiClient {
@@ -213,25 +220,29 @@ export class ApiClient {
   // POST /auth/refresh should run; the rest await the same promise.
   private refreshPromise: Promise<string | null> | null = null;
 
-  constructor(private config: ApiClientConfig) {}
+  private readonly config: ApiClientConfig;
+
+  constructor(config: ApiClientConfig) {
+    this.config = config;
+  }
 
   private async request<T>(
     path: string,
     opts: RequestOpts = {},
-    retry = true,
+    retry = true
   ): Promise<T> {
     const { json, body, headers, ...rest } = opts;
     const res = await fetch(`${this.config.baseUrl}${path}`, {
       ...rest,
       credentials: "include",
       headers: {
-        ...(json !== undefined ? { "Content-Type": "application/json" } : {}),
+        ...(json === undefined ? {} : { "Content-Type": "application/json" }),
         ...(this.config.token
           ? { Authorization: `Bearer ${this.config.token}` }
           : {}),
         ...(headers as Record<string, string> | undefined),
       },
-      body: json !== undefined ? JSON.stringify(json) : body,
+      body: json === undefined ? body : JSON.stringify(json),
     });
 
     if (!res.ok) {
@@ -239,7 +250,9 @@ export class ApiClient {
       // Skip auth endpoints to avoid a refresh→refresh loop.
       if (res.status === 401 && retry && !path.startsWith("/auth/")) {
         const newToken = await this.refreshToken();
-        if (newToken) return this.request<T>(path, opts, false);
+        if (newToken) {
+          return this.request<T>(path, opts, false);
+        }
       }
       const respBody = await res.json().catch(() => null);
       const message =
@@ -251,14 +264,18 @@ export class ApiClient {
       err.body = respBody;
       throw err;
     }
-    if (res.status === 204) return undefined as T;
+    if (res.status === 204) {
+      return undefined as T;
+    }
     return (await res.json()) as T;
   }
 
   // Exchanges the httpOnly refresh cookie for a fresh access token. Returns the
   // new token, or null if the session is no longer valid (triggers onAuthExpired).
-  private async refreshToken(): Promise<string | null> {
-    if (this.refreshPromise) return this.refreshPromise;
+  private refreshToken(): Promise<string | null> {
+    if (this.refreshPromise) {
+      return this.refreshPromise;
+    }
     this.refreshPromise = (async () => {
       try {
         const res = await fetch(`${this.config.baseUrl}/auth/refresh`, {
@@ -295,8 +312,7 @@ export class ApiClient {
       this.request<{ accessToken: string }>("/auth/refresh", {
         method: "POST",
       }),
-    logout: () =>
-      this.request<void>("/auth/logout", { method: "POST" }),
+    logout: () => this.request<void>("/auth/logout", { method: "POST" }),
   };
 
   orders = {
@@ -313,13 +329,15 @@ export class ApiClient {
       this.request<DeliveryPoint[]>(`/nova-poshta/cities?${qs({ q })}`),
     warehouses: (cityRef: string, q: string) =>
       this.request<DeliveryPoint[]>(
-        `/nova-poshta/warehouses?${qs({ cityRef, q })}`,
+        `/nova-poshta/warehouses?${qs({ cityRef, q })}`
       ),
   };
 
   admin = {
     stats: (range: DateRange) =>
-      this.request<Stats>(`/admin/stats?${qs({ from: range.from, to: range.to })}`),
+      this.request<Stats>(
+        `/admin/stats?${qs({ from: range.from, to: range.to })}`
+      ),
     orders: () => this.request<AdminOrder[]>("/admin/orders"),
     setOrderStatus: (id: string, status: OrderStatus) =>
       this.request<void>(`/admin/orders/${id}/status`, {
@@ -332,28 +350,34 @@ export class ApiClient {
       }),
     books: (q?: string, page?: number) =>
       this.request<AdminBooksPage>(`/admin/books?${qs({ q, page })}`),
-    categories: () =>
-      this.request<AdminCategory[]>("/admin/categories"),
-    importSource: () =>
-      this.request<{ url: string }>("/admin/import/source"),
+    categories: () => this.request<AdminCategory[]>("/admin/categories"),
+    importSource: () => this.request<{ url: string }>("/admin/import/source"),
     importHistory: (limit = 20) =>
-      this.request<ImportHistoryRow[]>(`/admin/import/history?${qs({ limit })}`),
+      this.request<ImportHistoryRow[]>(
+        `/admin/import/history?${qs({ limit })}`
+      ),
     importFile: (file: File, dryRun: boolean, confirmDelete?: number) => {
       const fd = new FormData();
       fd.append("file", file);
-      return this.request<ImportReport>(`/admin/import?${qs({ dryRun, confirmDelete })}`, {
-        method: "POST",
-        body: fd,
-      });
+      return this.request<ImportReport>(
+        `/admin/import?${qs({ dryRun, confirmDelete })}`,
+        {
+          method: "POST",
+          body: fd,
+        }
+      );
     },
     importUrl: (
       url: string | undefined,
       dryRun: boolean,
-      confirmDelete?: number,
+      confirmDelete?: number
     ) =>
-      this.request<ImportReport>(`/admin/import/url?${qs({ dryRun, confirmDelete })}`, {
-        method: "POST",
-        json: url ? { url } : {},
-      }),
+      this.request<ImportReport>(
+        `/admin/import/url?${qs({ dryRun, confirmDelete })}`,
+        {
+          method: "POST",
+          json: url ? { url } : {},
+        }
+      ),
   };
 }

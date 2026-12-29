@@ -1,5 +1,5 @@
 "use client";
-import { ErrorMessage, useField } from "formik";
+import { useField } from "formik";
 import type { KeyboardEvent } from "react";
 import { useEffect, useId, useRef, useState } from "react";
 import { inputClass, inputStyle } from "@/components/FormField";
@@ -37,8 +37,9 @@ export function SuggestField({
   onPick,
   onSearched,
 }: SuggestFieldProps) {
-  const [field] = useField<string>(name);
+  const [field, meta] = useField<string>(name);
   const id = useId();
+  const error = meta.touched ? meta.error : undefined;
   // Null while there is nothing to show: not searched yet, picked, or closed.
   const [options, setOptions] = useState<DeliveryPoint[] | null>(null);
   const [active, setActive] = useState(0);
@@ -138,7 +139,10 @@ export function SuggestField({
         aria-activedescendant={options?.length ? `${id}-${active}` : undefined}
         aria-autocomplete="list"
         aria-controls={`${id}-list`}
+        aria-describedby={error ? `${id}-error` : undefined}
         aria-expanded={options !== null}
+        aria-invalid={Boolean(error)}
+        aria-required
         autoComplete="off"
         className={`${inputClass} disabled:opacity-60`}
         disabled={disabled}
@@ -165,14 +169,16 @@ export function SuggestField({
         type="text"
       />
       {options !== null && (
-        <ul
+        <div
           className="absolute right-0 left-0 z-10 max-h-60 overflow-auto border shadow-md"
           id={`${id}-list`}
           role="listbox"
           style={inputStyle}
         >
           {options.map((o, i) => (
-            <li
+            // biome-ignore lint/a11y/useFocusableInteractive: focus stays in the input, which names the active option
+            // biome-ignore lint/a11y/useKeyWithClickEvents: the input handles the keys
+            <div
               aria-selected={i === active}
               className="cursor-pointer px-3 py-2"
               id={`${id}-${i}`}
@@ -189,19 +195,19 @@ export function SuggestField({
               }}
             >
               {o.name}
-            </li>
+            </div>
           ))}
-        </ul>
+        </div>
       )}
       <div className="text-[color:var(--ab-muted)] text-xs" role="status">
         {loading && "Пошук…"}
         {options?.length === 0 && "Нічого не знайдено"}
       </div>
-      <ErrorMessage
-        className="text-red-600 text-xs"
-        component="div"
-        name={name}
-      />
+      {error && (
+        <div className="text-red-600 text-xs" id={`${id}-error`}>
+          {error}
+        </div>
+      )}
     </div>
   );
 }

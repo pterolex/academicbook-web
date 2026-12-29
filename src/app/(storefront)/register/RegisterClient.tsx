@@ -1,29 +1,30 @@
 "use client";
-import { useRouter } from "next/navigation";
+import { Form, Formik } from "formik";
 import Link from "next/link";
-import { Formik, Form } from "formik";
-import * as Yup from "yup";
+import { useRouter } from "next/navigation";
 import { useGoogleReCaptcha } from "react-google-recaptcha-v3";
-import { useAuth } from "@/store/auth";
-import { useApi } from "@/hooks/useApi";
+import { object, string } from "yup";
 import { FormField } from "@/components/FormField";
+import { useApi } from "@/hooks/useApi";
+import { errorMessage } from "@/lib/error-message";
+import { useAuth } from "@/store/auth";
 
-const Schema = Yup.object({
-  name: Yup.string().max(120),
-  surname: Yup.string().max(120),
-  fatherName: Yup.string().max(120),
-  email: Yup.string().email("Невірний e-mail").required("Обов'язково"),
-  phone: Yup.string().max(40),
-  password: Yup.string().min(8, "Мін. 8 символів").required("Обов'язково"),
+const Schema = object({
+  name: string().max(120),
+  surname: string().max(120),
+  fatherName: string().max(120),
+  email: string().email("Невірний e-mail").required("Обов'язково"),
+  phone: string().max(40),
+  password: string().min(8, "Мін. 8 символів").required("Обов'язково"),
 });
 
 interface Values {
-  name: string;
-  surname: string;
-  fatherName: string;
   email: string;
-  phone: string;
+  fatherName: string;
+  name: string;
   password: string;
+  phone: string;
+  surname: string;
 }
 
 export function RegisterClient() {
@@ -34,8 +35,14 @@ export function RegisterClient() {
 
   return (
     <Formik<Values>
-      initialValues={{ name: "", surname: "", fatherName: "", email: "", phone: "", password: "" }}
-      validationSchema={Schema}
+      initialValues={{
+        name: "",
+        surname: "",
+        fatherName: "",
+        email: "",
+        phone: "",
+        password: "",
+      }}
       onSubmit={async (values, helpers) => {
         helpers.setStatus(null);
         try {
@@ -49,25 +56,54 @@ export function RegisterClient() {
           setAuth({ accessToken, user });
           router.push("/account");
         } catch (e) {
-          helpers.setStatus((e as Error).message || "Помилка реєстрації");
+          helpers.setStatus(errorMessage(e));
         }
       }}
+      validationSchema={Schema}
     >
       {({ isSubmitting, status }) => (
-        <Form className="space-y-3 max-w-md">
+        <Form className="max-w-md space-y-3">
           <h1 className="text-xl">Реєстрація</h1>
-          {status && <div style={{ color: "#c0392b" }}>{status}</div>}
-          <FormField name="surname" label="Прізвище" />
-          <FormField name="name" label="Ім'я" />
-          <FormField name="fatherName" label="По батькові" />
-          <FormField name="email" label="E-mail" type="email" required />
-          <FormField name="phone" label="Телефон" />
-          <FormField name="password" label="Пароль (мін. 8)" type="password" required />
+          {status && (
+            <div role="alert" style={{ color: "#c0392b" }}>
+              {status}
+            </div>
+          )}
+          <FormField
+            autoComplete="family-name"
+            label="Прізвище"
+            name="surname"
+          />
+          <FormField autoComplete="given-name" label="Ім'я" name="name" />
+          <FormField
+            autoComplete="additional-name"
+            label="По батькові"
+            name="fatherName"
+          />
+          <FormField
+            autoComplete="email"
+            label="E-mail"
+            name="email"
+            required
+            type="email"
+          />
+          <FormField
+            autoComplete="tel"
+            label="Телефон"
+            name="phone"
+            type="tel"
+          />
+          <FormField
+            autoComplete="new-password"
+            label="Пароль (мін. 8)"
+            name="password"
+            required
+            type="password"
+          />
           <button
-            type="submit"
+            className="ab-btn-primary"
             disabled={isSubmitting}
-            className="px-4 py-2 rounded-sm text-white disabled:opacity-50"
-            style={{ background: "var(--ab-accent)" }}
+            type="submit"
           >
             {isSubmitting ? "Створення…" : "Створити акаунт"}
           </button>

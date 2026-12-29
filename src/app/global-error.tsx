@@ -1,6 +1,6 @@
 "use client";
 
-import * as Sentry from "@sentry/nextjs";
+import { captureException } from "@sentry/nextjs";
 import { useEffect } from "react";
 
 export default function GlobalError({
@@ -11,14 +11,16 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
-    Sentry.captureException(error);
+    captureException(error);
   }, [error]);
 
   return (
-    <html>
+    <html lang="uk">
       <body>
-        <h2>Something went wrong.</h2>
-        <button onClick={() => reset()}>Try again</button>
+        <h2>Щось пішло не так</h2>
+        <button onClick={() => reset()} type="button">
+          Спробувати ще раз
+        </button>
       </body>
     </html>
   );

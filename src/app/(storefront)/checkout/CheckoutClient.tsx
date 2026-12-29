@@ -1,52 +1,64 @@
 "use client";
 
+import { Field, Form, Formik } from "formik";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Formik, Form, Field } from "formik";
-import * as Yup from "yup";
 import { useGoogleReCaptcha } from "react-google-recaptcha-v3";
+import { boolean, object, string } from "yup";
+import { FocusFirstError } from "@/components/FocusFirstError";
+import { FormField } from "@/components/FormField";
+import { useApi } from "@/hooks/useApi";
+import { errorMessage } from "@/lib/error-message";
 import { useAuth } from "@/store/auth";
 import { useCart } from "@/store/cart";
-import { useApi } from "@/hooks/useApi";
-import { FormField } from "@/components/FormField";
 import {
   NovaPoshtaFields,
+  type NovaPoshtaValues,
   novaPoshtaInitial,
   novaPoshtaSchema,
-  type NovaPoshtaValues,
 } from "./NovaPoshtaFields";
 
 type DeliveryType = "pickup" | "novaposhta";
 
 interface Values extends NovaPoshtaValues {
-  name: string;
-  surname: string;
-  fatherName: string;
-  email: string;
-  phone: string;
-  deliveryType: DeliveryType;
-  notes: string;
   createAccount: boolean;
+  deliveryType: DeliveryType;
+  email: string;
+  fatherName: string;
+  name: string;
+  notes: string;
   password: string;
+  phone: string;
+  surname: string;
 }
 
-const Schema = Yup.object({
-  name: Yup.string().required("Обов'язково"),
-  surname: Yup.string().required("Обов'язково"),
-  fatherName: Yup.string().max(120),
-  email: Yup.string().email("Невірний e-mail").required("Обов'язково"),
-  phone: Yup.string().required("Обов'язково"),
-  deliveryType: Yup.string()
+// The same rules as in the API: 10 to 15 digits with common separators.
+const PHONE = /^\s*\+?(?:[\s()-]*\d){10,15}\s*$/;
+
+const nameSchema = string()
+  .trim()
+  .min(2, "Мін. 2 літери")
+  .required("Обов'язково");
+
+const Schema = object({
+  name: nameSchema,
+  surname: nameSchema,
+  fatherName: string().max(120),
+  email: string().email("Невірний e-mail").required("Обов'язково"),
+  phone: string()
+    .matches(PHONE, "Введіть номер повністю, наприклад 050 123 45 67")
+    .required("Обов'язково"),
+  deliveryType: string()
     .oneOf(["pickup", "novaposhta"])
     .required("Обов'язково"),
   ...novaPoshtaSchema,
-  notes: Yup.string().max(500),
-  createAccount: Yup.boolean(),
-  password: Yup.string().when("createAccount", {
-    is: true,
-    then: (s) => s.min(8, "Мін. 8 символів").required("Обов'язково"),
-    otherwise: (s) => s.notRequired(),
-  }),
+  notes: string().max(500),
+  createAccount: boolean(),
+  password: string().when("createAccount", ([createAccount], s) =>
+    createAccount
+      ? s.min(8, "Мін. 8 символів").required("Обов'язково")
+      : s.notRequired()
+  ),
 });
 
 export function CheckoutClient() {
@@ -82,7 +94,6 @@ export function CheckoutClient() {
   return (
     <Formik<Values>
       initialValues={initial}
-      validationSchema={Schema}
       onSubmit={async (values, helpers) => {
         helpers.setStatus(null);
         try {
@@ -111,74 +122,144 @@ export function CheckoutClient() {
           clear();
           router.push(`/checkout/success?code=${order.code}`);
         } catch (e) {
-          helpers.setStatus((e as Error).message || "Помилка оформлення");
+          helpers.setStatus(errorMessage(e));
         }
       }}
+      validationSchema={Schema}
     >
       {({ isSubmitting, status, values }) => (
-        <Form className="space-y-4 max-w-2xl">
+        <Form className="max-w-2xl space-y-4">
           <h1 className="text-xl">Оформлення замовлення</h1>
-          {status && (
-            <div className="border p-2 text-sm" style={{ borderColor: "#c0392b", color: "#c0392b" }}>
-              {status}
-            </div>
-          )}
-          <FormField name="surname" label="Прізвище" required />
-          <FormField name="name" label="Ім'я" required />
-          <FormField name="fatherName" label="По батькові" />
-          <FormField name="email" label="E-mail" type="email" required />
-          <FormField name="phone" label="Телефон" required />
+          <FocusFirstError />
+          <FormField
+            autoComplete="family-name"
+            label="Прізвище"
+            name="surname"
+            required
+          />
+          <FormField
+            autoComplete="given-name"
+            label="Ім'я"
+            name="name"
+            required
+          />
+          <FormField
+            autoComplete="additional-name"
+            label="По батькові"
+            name="fatherName"
+          />
+          <FormField
+            autoComplete="email"
+            label="E-mail"
+            name="email"
+            required
+            type="email"
+          />
+          <FormField
+            autoComplete="tel"
+            label="Телефон"
+            name="phone"
+            required
+            type="tel"
+          />
 
-          <div className="text-sm space-y-1">
-            <span className="block mb-1">
+          <div className="space-y-1 text-sm">
+            <span className="mb-1 block">
               Спосіб доставки <span style={{ color: "#c0392b" }}>*</span>
             </span>
-            <label className="flex items-center gap-2">
-              <Field type="radio" name="deliveryType" value="pickup" />
+            <label className="flex items-center gap-2" htmlFor="pickup">
+              <Field
+                id="pickup"
+                name="deliveryType"
+                type="radio"
+                value="pickup"
+              />
               Самовивоз
             </label>
-            <label className="flex items-center gap-2">
-              <Field type="radio" name="deliveryType" value="novaposhta" />
+            <label className="flex items-center gap-2" htmlFor="novaposhta">
+              <Field
+                id="novaposhta"
+                name="deliveryType"
+                type="radio"
+                value="novaposhta"
+              />
               Нова пошта
             </label>
           </div>
 
           {values.deliveryType === "novaposhta" && <NovaPoshtaFields />}
 
-          <FormField name="notes" label="Примітки" textarea />
+          <FormField label="Примітки" name="notes" textarea />
 
           {!user && (
             <div
-              className="border p-3 text-sm space-y-2"
-              style={{ borderColor: "var(--ab-border)", background: "var(--ab-bg-alt)" }}
+              className="space-y-2 border p-3 text-sm"
+              style={{
+                borderColor: "var(--ab-border)",
+                background: "var(--ab-bg-alt)",
+              }}
             >
-              <label className="flex items-center gap-2">
-                <Field type="checkbox" name="createAccount" />
+              <label
+                className="flex items-center gap-2"
+                htmlFor="createAccount"
+              >
+                <Field
+                  id="createAccount"
+                  name="createAccount"
+                  type="checkbox"
+                />
                 Створити обліковий запис під час замовлення
               </label>
               {values.createAccount && (
-                <FormField name="password" label="Пароль (мін. 8 символів)" type="password" required />
+                <FormField
+                  autoComplete="new-password"
+                  label="Пароль (мін. 8 символів)"
+                  name="password"
+                  required
+                  type="password"
+                />
               )}
             </div>
           )}
 
-          <div className="border p-3" style={{ borderColor: "var(--ab-border)", background: "var(--ab-paper)" }}>
-            <div className="font-semibold mb-1">Замовлення</div>
-            <ul className="text-sm space-y-1">
+          <div
+            className="border p-3"
+            style={{
+              borderColor: "var(--ab-border)",
+              background: "var(--ab-paper)",
+            }}
+          >
+            <div className="mb-1 flex justify-between gap-3">
+              <span className="font-semibold">Замовлення</span>
+              <Link className="text-sm" href="/cart">
+                Змінити кошик
+              </Link>
+            </div>
+            <ul className="space-y-1 text-sm">
               {items.map((i) => (
                 <li key={i.code}>
                   {i.titleUa} × {i.qty} = {(i.price * i.qty).toFixed(2)} ₴
                 </li>
               ))}
             </ul>
-            <div className="mt-2 font-semibold">Разом: {subtotal.toFixed(2)} ₴</div>
+            <div className="mt-2 font-semibold">
+              Разом: {subtotal.toFixed(2)} ₴
+            </div>
           </div>
 
+          {status && (
+            <div
+              className="border p-2 text-sm"
+              role="alert"
+              style={{ borderColor: "#c0392b", color: "#c0392b" }}
+            >
+              {status}
+            </div>
+          )}
           <button
-            type="submit"
+            className="ab-btn-primary"
             disabled={isSubmitting}
-            className="px-4 py-2 rounded-sm text-white disabled:opacity-50"
-            style={{ background: "var(--ab-accent)" }}
+            type="submit"
           >
             {isSubmitting ? "Відправлення…" : "Підтвердити замовлення"}
           </button>

@@ -12,18 +12,19 @@ export function ImportActions({
   return (
     <div className="flex gap-2">
       <button
+        className="border px-4 py-2 disabled:opacity-50"
         disabled={busy || !canRun}
         onClick={() => onRun(true)}
-        className="px-4 py-2 border disabled:opacity-50"
         style={{ borderColor: "var(--ab-border)" }}
+        type="button"
       >
         Пробний запуск
       </button>
       <button
+        className="ab-btn-primary"
         disabled={busy || !canCommit}
         onClick={() => onRun(false)}
-        className="px-4 py-2 rounded-sm text-white disabled:opacity-50"
-        style={{ background: "var(--ab-accent)" }}
+        type="button"
       >
         Підтвердити імпорт
       </button>
