@@ -1,12 +1,12 @@
 "use client";
 import { ErrorMessage, useField } from "formik";
 
-const inputStyle = {
+export const inputStyle = {
   borderColor: "var(--ab-border)",
   background: "var(--ab-paper)",
 } as const;
 
-const inputClass = "w-full border px-3 py-2 rounded-sm";
+export const inputClass = "w-full border px-3 py-2 rounded-sm";
 
 export interface FormFieldProps {
   name: string;

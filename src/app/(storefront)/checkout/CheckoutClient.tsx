@@ -9,18 +9,22 @@ import { useAuth } from "@/store/auth";
 import { useCart } from "@/store/cart";
 import { useApi } from "@/hooks/useApi";
 import { FormField } from "@/components/FormField";
+import {
+  NovaPoshtaFields,
+  novaPoshtaInitial,
+  novaPoshtaSchema,
+  type NovaPoshtaValues,
+} from "./NovaPoshtaFields";
 
 type DeliveryType = "pickup" | "novaposhta";
 
-interface Values {
+interface Values extends NovaPoshtaValues {
   name: string;
   surname: string;
   fatherName: string;
   email: string;
   phone: string;
   deliveryType: DeliveryType;
-  city: string;
-  warehouse: string;
   notes: string;
   createAccount: boolean;
   password: string;
@@ -35,16 +39,7 @@ const Schema = Yup.object({
   deliveryType: Yup.string()
     .oneOf(["pickup", "novaposhta"])
     .required("Обов'язково"),
-  city: Yup.string().when("deliveryType", {
-    is: "novaposhta",
-    then: (s) => s.required("Обов'язково"),
-    otherwise: (s) => s.notRequired(),
-  }),
-  warehouse: Yup.string().when("deliveryType", {
-    is: "novaposhta",
-    then: (s) => s.required("Обов'язково"),
-    otherwise: (s) => s.notRequired(),
-  }),
+  ...novaPoshtaSchema,
   notes: Yup.string().max(500),
   createAccount: Yup.boolean(),
   password: Yup.string().when("createAccount", {
@@ -78,8 +73,7 @@ export function CheckoutClient() {
     email: user?.email ?? "",
     phone: "",
     deliveryType: "pickup",
-    city: "",
-    warehouse: "",
+    ...novaPoshtaInitial,
     notes: "",
     createAccount: false,
     password: "",
@@ -102,12 +96,12 @@ export function CheckoutClient() {
             email: values.email,
             phone: values.phone,
             deliveryType: values.deliveryType,
-            city:
-              values.deliveryType === "novaposhta" ? values.city : undefined,
-            warehouse:
-              values.deliveryType === "novaposhta"
-                ? values.warehouse
-                : undefined,
+            ...(values.deliveryType === "novaposhta" && {
+              city: values.city,
+              cityRef: values.cityRef || undefined,
+              warehouse: values.warehouse,
+              warehouseRef: values.warehouseRef || undefined,
+            }),
             notes: values.notes || undefined,
             createAccountPassword:
               !user && values.createAccount ? values.password : undefined,
@@ -149,12 +143,7 @@ export function CheckoutClient() {
             </label>
           </div>
 
-          {values.deliveryType === "novaposhta" && (
-            <>
-              <FormField name="city" label="Місто" required />
-              <FormField name="warehouse" label="Відділення" required />
-            </>
-          )}
+          {values.deliveryType === "novaposhta" && <NovaPoshtaFields />}
 
           <FormField name="notes" label="Примітки" textarea />
 

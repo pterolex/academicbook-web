@@ -1,0 +1,207 @@
+"use client";
+import { ErrorMessage, useField } from "formik";
+import type { KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { inputClass, inputStyle } from "@/components/FormField";
+import type { DeliveryPoint } from "@/lib/ApiClient";
+
+const TYPING_PAUSE_MS = 300;
+
+export interface SuggestFieldProps {
+  disabled?: boolean;
+  label: string;
+  // Shortest text worth searching for; 0 also searches when the field is focused.
+  minLength: number;
+  name: string;
+  onPick: (option: DeliveryPoint) => void;
+  // Reports after every search whether it worked.
+  onSearched: (ok: boolean) => void;
+  onType: (text: string) => void;
+  // Whether the current text was picked from the options.
+  picked: boolean;
+  placeholder?: string;
+  // Looks up options for the typed text. Null turns the field into a plain input.
+  search: ((query: string) => Promise<DeliveryPoint[]>) | null;
+}
+
+// Required Formik text field that offers options from a remote search.
+export function SuggestField({
+  name,
+  label,
+  picked,
+  placeholder,
+  disabled = false,
+  minLength,
+  search,
+  onType,
+  onPick,
+  onSearched,
+}: SuggestFieldProps) {
+  const [field] = useField<string>(name);
+  const id = useId();
+  // Null while there is nothing to show: not searched yet, picked, or closed.
+  const [options, setOptions] = useState<DeliveryPoint[] | null>(null);
+  const [active, setActive] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // Numbers the searches so that a slow answer to an old one is dropped.
+  const latest = useRef(0);
+
+  const cancel = () => {
+    clearTimeout(timer.current);
+    latest.current += 1;
+  };
+
+  useEffect(
+    () => () => {
+      clearTimeout(timer.current);
+      latest.current += 1;
+    },
+    []
+  );
+
+  const close = () => {
+    cancel();
+    setLoading(false);
+    setOptions(null);
+  };
+
+  const run = async (query: string) => {
+    if (!search) {
+      return;
+    }
+    const current = latest.current;
+    let found: DeliveryPoint[] | null = null;
+    try {
+      found = await search(query);
+    } catch {
+      /* reported through onSearched */
+    }
+    if (current !== latest.current) {
+      return;
+    }
+    setLoading(false);
+    setActive(0);
+    setOptions(found);
+    onSearched(found !== null);
+  };
+
+  const schedule = (text: string, delay: number) => {
+    cancel();
+    const query = text.trim();
+    if (!search || query.length < minLength) {
+      setLoading(false);
+      setOptions(null);
+      return;
+    }
+    setLoading(true);
+    timer.current = setTimeout(() => run(query), delay);
+  };
+
+  const pick = (option: DeliveryPoint) => {
+    close();
+    onPick(option);
+  };
+
+  const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (loading && e.key === "Enter") {
+      // The options on screen, if any, are still those of the previous text.
+      e.preventDefault();
+      return;
+    }
+    if (!options?.length) {
+      return;
+    }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const step = e.key === "ArrowDown" ? 1 : -1;
+      const next = (active + step + options.length) % options.length;
+      setActive(next);
+      document
+        .getElementById(`${id}-${next}`)
+        ?.scrollIntoView({ block: "nearest" });
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      pick(options[active]);
+    } else if (e.key === "Escape") {
+      close();
+    }
+  };
+
+  return (
+    <div className="relative text-sm">
+      <label className="mb-1 block" htmlFor={id}>
+        {label} <span style={{ color: "#c0392b" }}>*</span>
+      </label>
+      <input
+        {...field}
+        aria-activedescendant={options?.length ? `${id}-${active}` : undefined}
+        aria-autocomplete="list"
+        aria-controls={`${id}-list`}
+        aria-expanded={options !== null}
+        autoComplete="off"
+        className={`${inputClass} disabled:opacity-60`}
+        disabled={disabled}
+        id={id}
+        onBlur={(e) => {
+          close();
+          field.onBlur(e);
+        }}
+        onChange={(e) => {
+          onType(e.target.value);
+          schedule(e.target.value, TYPING_PAUSE_MS);
+        }}
+        onFocus={(e) => {
+          if (picked) {
+            e.target.select();
+          } else {
+            schedule(field.value, 0);
+          }
+        }}
+        onKeyDown={onKeyDown}
+        placeholder={placeholder}
+        role="combobox"
+        style={inputStyle}
+        type="text"
+      />
+      {options !== null && (
+        <ul
+          className="absolute right-0 left-0 z-10 max-h-60 overflow-auto border shadow-md"
+          id={`${id}-list`}
+          role="listbox"
+          style={inputStyle}
+        >
+          {options.map((o, i) => (
+            <li
+              aria-selected={i === active}
+              className="cursor-pointer px-3 py-2"
+              id={`${id}-${i}`}
+              key={o.ref}
+              onClick={() => pick(o)}
+              // Keeps focus in the input, whose blur would close the list first.
+              onMouseDown={(e) => e.preventDefault()}
+              // Not onMouseEnter: it also fires when the list opens under a
+              // resting pointer, and Enter would then pick that option.
+              onMouseMove={() => setActive(i)}
+              role="option"
+              style={{
+                background: i === active ? "var(--ab-bg-alt)" : undefined,
+              }}
+            >
+              {o.name}
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="text-[color:var(--ab-muted)] text-xs" role="status">
+        {loading && "Пошук…"}
+        {options?.length === 0 && "Нічого не знайдено"}
+      </div>
+      <ErrorMessage
+        className="text-red-600 text-xs"
+        component="div"
+        name={name}
+      />
+    </div>
+  );
+}

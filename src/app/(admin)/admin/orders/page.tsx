@@ -55,7 +55,8 @@ export default function AdminOrders() {
                   <div>
                     <div>Нова пошта</div>
                     <div className="text-[color:var(--ab-muted)]">
-                      {o.city}, відділення {o.warehouse}
+                      {o.city}, {!o.warehouseRef && "відділення "}
+                      {o.warehouse}
                     </div>
                   </div>
                 ) : (

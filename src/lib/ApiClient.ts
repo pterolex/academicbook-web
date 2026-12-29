@@ -34,6 +34,12 @@ export interface RegisterInput {
 
 export type DeliveryType = "pickup" | "novaposhta";
 
+// A city or a branch, identified by Nova Poshta's own ID.
+export interface DeliveryPoint {
+  ref: string;
+  name: string;
+}
+
 export interface OrderInput {
   name: string;
   surname: string;
@@ -42,7 +48,9 @@ export interface OrderInput {
   phone: string;
   deliveryType: DeliveryType;
   city?: string;
+  cityRef?: string;
   warehouse?: string;
+  warehouseRef?: string;
   notes?: string;
   createAccountPassword?: string;
   items: Array<{ code: string; qty: number }>;
@@ -77,6 +85,7 @@ export interface AdminOrder {
   deliveryType: DeliveryType;
   city: string | null;
   warehouse: string | null;
+  warehouseRef: string | null;
   subtotal: string;
   status: OrderStatus;
   createdAt: string;
@@ -297,6 +306,15 @@ export class ApiClient {
         json: input,
       }),
     mine: () => this.request<MyOrder[]>("/me/orders"),
+  };
+
+  novaPoshta = {
+    cities: (q: string) =>
+      this.request<DeliveryPoint[]>(`/nova-poshta/cities?${qs({ q })}`),
+    warehouses: (cityRef: string, q: string) =>
+      this.request<DeliveryPoint[]>(
+        `/nova-poshta/warehouses?${qs({ cityRef, q })}`,
+      ),
   };
 
   admin = {
