@@ -3,13 +3,15 @@ import { ImportActions } from "@/components/admin/import/ImportActions";
 import { ImportHistoryTable } from "@/components/admin/import/ImportHistoryTable";
 import { ImportReportView } from "@/components/admin/import/ImportReportView";
 import { ImportSourcePicker } from "@/components/admin/import/ImportSourcePicker";
+import { ErrorNotice } from "@/components/ErrorNotice";
 import { useImport } from "@/hooks/useImport";
+import { useImportHistory } from "@/hooks/useImportHistory";
 
 export function ImportScreen() {
+  const history = useImportHistory();
   const {
     mode,
-    changeMode,
-    file,
+    setMode,
     setFile,
     url,
     setUrl,
@@ -19,15 +21,10 @@ export function ImportScreen() {
     setDeleteConfirmed,
     busy,
     error,
-    history,
-    historyLoading,
-    loadHistory,
+    canRun,
+    canCommit,
     run,
-  } = useImport();
-
-  const canRun = mode === "file" ? !!file : !!url;
-  const canCommit =
-    canRun && !!report && (!report.needsDeleteConfirmation || deleteConfirmed);
+  } = useImport({ onCommitted: history.reload });
 
   return (
     <div className="max-w-2xl space-y-4">
@@ -40,22 +37,18 @@ export function ImportScreen() {
 
       <ImportSourcePicker
         defaultUrl={defaultUrl}
+        disabled={busy}
         mode={mode}
         onFile={setFile}
-        onMode={changeMode}
+        onMode={setMode}
         onUrl={setUrl}
         url={url}
       />
 
-      <ImportActions
-        busy={busy}
-        canCommit={canCommit}
-        canRun={canRun}
-        onRun={run}
-      />
+      <ImportActions canCommit={canCommit} canRun={canRun} onRun={run} />
 
       {busy && <div className="text-sm">Виконується…</div>}
-      {error && <div style={{ color: "#c0392b" }}>{error}</div>}
+      {error && <ErrorNotice message={error} />}
       {report && (
         <ImportReportView
           deleteConfirmed={deleteConfirmed}
@@ -65,9 +58,10 @@ export function ImportScreen() {
       )}
 
       <ImportHistoryTable
-        loading={historyLoading}
-        onReload={loadHistory}
-        rows={history}
+        error={history.error}
+        loading={history.loading}
+        onReload={history.reload}
+        rows={history.rows}
       />
     </div>
   );

@@ -1,15 +1,15 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
-import type { ImportHistoryRow, ImportReport } from "@/lib/ApiClient";
-import { useAuth } from "@/store/auth";
+import { useEffect, useState } from "react";
+import type { ImportReport } from "@/lib/ApiClient";
+import { errorMessage } from "@/lib/error-message";
 import { useApi } from "./useApi";
 
 export type ImportMode = "url" | "file";
 
-export function useImport() {
+// Catalogue import: a trial run gives a report, and only that report can be
+// committed. Changing the source drops it.
+export function useImport({ onCommitted }: { onCommitted: () => void }) {
   const api = useApi();
-  const signedIn = useAuth((s) => s.user !== null);
-
   const [mode, setMode] = useState<ImportMode>("url");
   const [file, setFile] = useState<File | null>(null);
   const [defaultUrl, setDefaultUrl] = useState("");
@@ -18,92 +18,70 @@ export function useImport() {
   const [deleteConfirmed, setDeleteConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [history, setHistory] = useState<ImportHistoryRow[]>([]);
-  const [historyLoading, setHistoryLoading] = useState(false);
 
-  // A confirmation covers only the report it was given for.
-  const setReport = useCallback((r: ImportReport | null) => {
-    setReportState(r);
-    setDeleteConfirmed(false);
-  }, []);
-
-  const loadHistory = useCallback(async () => {
-    setHistoryLoading(true);
-    try {
-      setHistory(await api.admin.importHistory(20));
-    } catch {
-      // ignore
-    } finally {
-      setHistoryLoading(false);
-    }
-  }, [api]);
+  const canRun = !busy && (mode === "file" ? file !== null : url !== "");
+  const canCommit =
+    canRun &&
+    report !== null &&
+    !report.committed &&
+    (!report.needsDeleteConfirmation || deleteConfirmed);
 
   useEffect(() => {
-    if (!signedIn) {
-      return;
-    }
     api.admin
       .importSource()
       .then((d) => {
         setDefaultUrl(d.url);
-        setUrl(d.url);
+        // Keeps a URL typed while the default was loading.
+        setUrl((typed) => typed || d.url);
       })
       .catch(() => {
         // Without the default the field starts empty and a URL can still be typed.
       });
-    loadHistory();
-  }, [api, signedIn, loadHistory]);
+  }, [api]);
 
-  const run = useCallback(
-    async (dryRun: boolean) => {
-      if (mode === "file" && !file) {
-        return;
-      }
-      setBusy(true);
-      setError(null);
-      const confirmDelete =
-        !dryRun && deleteConfirmed ? report?.toDelete : undefined;
-      try {
-        const r =
-          mode === "file"
-            ? await api.admin.importFile(file as File, dryRun, confirmDelete)
-            : await api.admin.importUrl(
-                url && url !== defaultUrl ? url : undefined,
-                dryRun,
-                confirmDelete
-              );
-        setReport(r);
-        if (r.committed) {
-          loadHistory();
-        }
-      } catch (e) {
-        setError((e as Error).message);
-      } finally {
-        setBusy(false);
-      }
-    },
-    [
-      api,
-      mode,
-      file,
-      url,
-      defaultUrl,
-      loadHistory,
-      report,
-      deleteConfirmed,
-      setReport,
-    ]
-  );
+  // A confirmation covers only the report it was given for.
+  const setReport = (r: ImportReport | null) => {
+    setReportState(r);
+    setDeleteConfirmed(false);
+  };
 
-  const changeMode = (m: ImportMode) => {
-    setMode(m);
-    setReport(null);
+  const send = (dryRun: boolean): Promise<ImportReport> => {
+    const confirmDelete =
+      !dryRun && deleteConfirmed ? report?.toDelete : undefined;
+    return mode === "file" && file
+      ? api.admin.importFile(file, dryRun, confirmDelete)
+      : api.admin.importUrl(
+          url === defaultUrl ? undefined : url,
+          dryRun,
+          confirmDelete
+        );
+  };
+
+  const run = async (dryRun: boolean) => {
+    if (!(dryRun ? canRun : canCommit)) {
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const result = await send(dryRun);
+      setReport(result);
+      if (result.committed) {
+        onCommitted();
+      }
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
   };
 
   return {
     mode,
-    changeMode,
-    file,
+    setMode: (m: ImportMode) => {
+      setMode(m);
+      setReport(null);
+    },
     setFile: (f: File | null) => {
       setFile(f);
       setReport(null);
@@ -119,9 +97,8 @@ export function useImport() {
     setDeleteConfirmed,
     busy,
     error,
-    history,
-    historyLoading,
-    loadHistory,
+    canRun,
+    canCommit,
     run,
   };
 }

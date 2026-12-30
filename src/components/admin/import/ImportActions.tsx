@@ -1,10 +1,8 @@
 export function ImportActions({
-  busy,
   canRun,
   canCommit,
   onRun,
 }: {
-  busy: boolean;
   canRun: boolean;
   canCommit: boolean;
   onRun: (dryRun: boolean) => void;
@@ -13,7 +11,7 @@ export function ImportActions({
     <div className="flex gap-2">
       <button
         className="border px-4 py-2 disabled:opacity-50"
-        disabled={busy || !canRun}
+        disabled={!canRun}
         onClick={() => onRun(true)}
         style={{ borderColor: "var(--ab-border)" }}
         type="button"
@@ -22,7 +20,7 @@ export function ImportActions({
       </button>
       <button
         className="ab-btn-primary"
-        disabled={busy || !canCommit}
+        disabled={!canCommit}
         onClick={() => onRun(false)}
         type="button"
       >

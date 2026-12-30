@@ -6,6 +6,7 @@ export function ImportSourcePicker({
   url,
   onUrl,
   defaultUrl,
+  disabled,
   onFile,
 }: {
   mode: ImportMode;
@@ -13,24 +14,28 @@ export function ImportSourcePicker({
   url: string;
   onUrl: (u: string) => void;
   defaultUrl: string;
+  // While a run is going: its report must match the source on screen.
+  disabled: boolean;
   onFile: (f: File | null) => void;
 }) {
   return (
-    <>
+    <fieldset className="space-y-4" disabled={disabled}>
       <div className="flex gap-3 text-sm">
-        <label className="flex items-center gap-1">
+        <label className="flex items-center gap-1" htmlFor="import-url">
           <input
-            type="radio"
             checked={mode === "url"}
+            id="import-url"
             onChange={() => onMode("url")}
+            type="radio"
           />
           URL (Google Sheets / link)
         </label>
-        <label className="flex items-center gap-1">
+        <label className="flex items-center gap-1" htmlFor="import-file">
           <input
-            type="radio"
             checked={mode === "file"}
+            id="import-file"
             onChange={() => onMode("file")}
+            type="radio"
           />
           Файл
         </label>
@@ -39,26 +44,26 @@ export function ImportSourcePicker({
       {mode === "url" ? (
         <div className="space-y-2">
           <input
-            type="url"
-            value={url}
+            className="w-full border px-2 py-1 text-sm"
             onChange={(e) => onUrl(e.target.value)}
             placeholder="https://docs.google.com/.../pub?output=csv"
-            className="w-full px-2 py-1 border text-sm"
             style={{ borderColor: "var(--ab-border)" }}
+            type="url"
+            value={url}
           />
           {defaultUrl && (
-            <div className="text-xs text-[color:var(--ab-muted)]">
+            <div className="text-[color:var(--ab-muted)] text-xs">
               За замовчуванням (CSV_IMPORT_URL): {defaultUrl}
             </div>
           )}
         </div>
       ) : (
         <input
-          type="file"
           accept=".csv,.tsv,.txt"
           onChange={(e) => onFile(e.target.files?.[0] ?? null)}
+          type="file"
         />
       )}
-    </>
+    </fieldset>
   );
 }
