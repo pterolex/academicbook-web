@@ -10,11 +10,8 @@ import { useImportHistory } from "@/hooks/useImportHistory";
 export function ImportScreen() {
   const history = useImportHistory();
   const {
-    mode,
-    setMode,
-    setFile,
-    url,
-    setUrl,
+    source,
+    setSource,
     defaultUrl,
     report,
     deleteConfirmed,
@@ -38,11 +35,8 @@ export function ImportScreen() {
       <ImportSourcePicker
         defaultUrl={defaultUrl}
         disabled={busy}
-        mode={mode}
-        onFile={setFile}
-        onMode={setMode}
-        onUrl={setUrl}
-        url={url}
+        onChange={setSource}
+        source={source}
       />
 
       <ImportActions canCommit={canCommit} canRun={canRun} onRun={run} />

@@ -1,55 +1,49 @@
-import type { ImportMode } from "@/hooks/useImport";
+import type { ImportSource } from "@/hooks/useImport";
 
 export function ImportSourcePicker({
-  mode,
-  onMode,
-  url,
-  onUrl,
+  source,
+  onChange,
   defaultUrl,
   disabled,
-  onFile,
 }: {
-  mode: ImportMode;
-  onMode: (m: ImportMode) => void;
-  url: string;
-  onUrl: (u: string) => void;
+  source: ImportSource;
+  onChange: (source: ImportSource) => void;
   defaultUrl: string;
   // While a run is going: its report must match the source on screen.
   disabled: boolean;
-  onFile: (f: File | null) => void;
 }) {
   return (
     <fieldset className="space-y-4" disabled={disabled}>
       <div className="flex gap-3 text-sm">
         <label className="flex items-center gap-1" htmlFor="import-url">
           <input
-            checked={mode === "url"}
+            checked={source.kind === "url"}
             id="import-url"
-            onChange={() => onMode("url")}
+            onChange={() => onChange({ kind: "url", url: defaultUrl })}
             type="radio"
           />
           URL (Google Sheets / link)
         </label>
         <label className="flex items-center gap-1" htmlFor="import-file">
           <input
-            checked={mode === "file"}
+            checked={source.kind === "file"}
             id="import-file"
-            onChange={() => onMode("file")}
+            onChange={() => onChange({ file: null, kind: "file" })}
             type="radio"
           />
           Файл
         </label>
       </div>
 
-      {mode === "url" ? (
+      {source.kind === "url" ? (
         <div className="space-y-2">
           <input
             className="w-full border px-2 py-1 text-sm"
-            onChange={(e) => onUrl(e.target.value)}
+            onChange={(e) => onChange({ kind: "url", url: e.target.value })}
             placeholder="https://docs.google.com/.../pub?output=csv"
             style={{ borderColor: "var(--ab-border)" }}
             type="url"
-            value={url}
+            value={source.url}
           />
           {defaultUrl && (
             <div className="text-[color:var(--ab-muted)] text-xs">
@@ -60,7 +54,9 @@ export function ImportSourcePicker({
       ) : (
         <input
           accept=".csv,.tsv,.txt"
-          onChange={(e) => onFile(e.target.files?.[0] ?? null)}
+          onChange={(e) =>
+            onChange({ file: e.target.files?.[0] ?? null, kind: "file" })
+          }
           type="file"
         />
       )}

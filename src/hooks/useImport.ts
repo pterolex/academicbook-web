@@ -4,22 +4,28 @@ import type { ImportReport } from "@/lib/ApiClient";
 import { errorMessage } from "@/lib/error-message";
 import { useApi } from "./useApi";
 
-export type ImportMode = "url" | "file";
+export type ImportSource =
+  | { kind: "url"; url: string }
+  | { file: File | null; kind: "file" };
+
+const isChosen = (source: ImportSource): boolean =>
+  source.kind === "file" ? source.file !== null : source.url !== "";
 
 // Catalogue import: a trial run gives a report, and only that report can be
 // committed. Changing the source drops it.
 export function useImport({ onCommitted }: { onCommitted: () => void }) {
   const api = useApi();
-  const [mode, setMode] = useState<ImportMode>("url");
-  const [file, setFile] = useState<File | null>(null);
   const [defaultUrl, setDefaultUrl] = useState("");
-  const [url, setUrl] = useState("");
+  const [source, setSourceState] = useState<ImportSource>({
+    kind: "url",
+    url: "",
+  });
   const [report, setReportState] = useState<ImportReport | null>(null);
   const [deleteConfirmed, setDeleteConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const canRun = !busy && (mode === "file" ? file !== null : url !== "");
+  const canRun = !busy && isChosen(source);
   const canCommit =
     canRun &&
     report !== null &&
@@ -31,8 +37,10 @@ export function useImport({ onCommitted }: { onCommitted: () => void }) {
       .importSource()
       .then((d) => {
         setDefaultUrl(d.url);
-        // Keeps a URL typed while the default was loading.
-        setUrl((typed) => typed || d.url);
+        // Keeps a source chosen while the default was loading.
+        setSourceState((prev) =>
+          prev.kind === "url" && !prev.url ? { ...prev, url: d.url } : prev
+        );
       })
       .catch(() => {
         // Without the default the field starts empty and a URL can still be typed.
@@ -48,13 +56,14 @@ export function useImport({ onCommitted }: { onCommitted: () => void }) {
   const send = (dryRun: boolean): Promise<ImportReport> => {
     const confirmDelete =
       !dryRun && deleteConfirmed ? report?.toDelete : undefined;
-    return mode === "file" && file
-      ? api.admin.importFile(file, dryRun, confirmDelete)
-      : api.admin.importUrl(
-          url === defaultUrl ? undefined : url,
-          dryRun,
-          confirmDelete
-        );
+    if (source.kind === "url") {
+      const url = source.url === defaultUrl ? undefined : source.url;
+      return api.admin.importUrl(url, dryRun, confirmDelete);
+    }
+    if (!source.file) {
+      throw new Error("No import file chosen");
+    }
+    return api.admin.importFile(source.file, dryRun, confirmDelete);
   };
 
   const run = async (dryRun: boolean) => {
@@ -77,18 +86,9 @@ export function useImport({ onCommitted }: { onCommitted: () => void }) {
   };
 
   return {
-    mode,
-    setMode: (m: ImportMode) => {
-      setMode(m);
-      setReport(null);
-    },
-    setFile: (f: File | null) => {
-      setFile(f);
-      setReport(null);
-    },
-    url,
-    setUrl: (u: string) => {
-      setUrl(u);
+    source,
+    setSource: (next: ImportSource) => {
+      setSourceState(next);
       setReport(null);
     },
     defaultUrl,
