@@ -14,7 +14,8 @@ export interface SuggestFieldProps {
   minLength: number;
   name: string;
   onPick: (option: DeliveryPoint) => void;
-  // Reports after every search whether it worked.
+  // Reports whether a search worked. After the customer has left the field, only
+  // a failure is reported.
   onSearched: (ok: boolean) => void;
   onType: (text: string) => void;
   // Whether the current text was picked from the options.
@@ -47,6 +48,8 @@ export function SuggestField({
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // Numbers the searches so that a slow answer to an old one is dropped.
   const latest = useRef(0);
+  // Set once the customer leaves the field or presses Escape.
+  const dismissed = useRef(false);
 
   const cancel = () => {
     clearTimeout(timer.current);
@@ -61,9 +64,10 @@ export function SuggestField({
     []
   );
 
-  const close = () => {
-    cancel();
-    setLoading(false);
+  // Hides the options but lets a running search finish: if it fails, the form
+  // must still learn that typed text has to be accepted.
+  const dismiss = () => {
+    dismissed.current = true;
     setOptions(null);
   };
 
@@ -83,12 +87,21 @@ export function SuggestField({
     }
     setLoading(false);
     setActive(0);
+    if (dismissed.current) {
+      // A late success stays silent: the customer may already be typing into the
+      // next field by hand, because an earlier search failed.
+      if (!found) {
+        onSearched(false);
+      }
+      return;
+    }
     setOptions(found);
     onSearched(found !== null);
   };
 
   const schedule = (text: string, delay: number) => {
     cancel();
+    dismissed.current = false;
     const query = text.trim();
     if (!search || query.length < minLength) {
       setLoading(false);
@@ -100,7 +113,9 @@ export function SuggestField({
   };
 
   const pick = (option: DeliveryPoint) => {
-    close();
+    cancel();
+    setLoading(false);
+    setOptions(null);
     onPick(option);
   };
 
@@ -125,7 +140,7 @@ export function SuggestField({
       e.preventDefault();
       pick(options[active]);
     } else if (e.key === "Escape") {
-      close();
+      dismiss();
     }
   };
 
@@ -148,7 +163,7 @@ export function SuggestField({
         disabled={disabled}
         id={id}
         onBlur={(e) => {
-          close();
+          dismiss();
           field.onBlur(e);
         }}
         onChange={(e) => {

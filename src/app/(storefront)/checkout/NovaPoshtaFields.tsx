@@ -1,6 +1,6 @@
 "use client";
 import { useFormikContext } from "formik";
-import * as Yup from "yup";
+import { string } from "yup";
 import { SuggestField } from "@/components/SuggestField";
 import { useApi } from "@/hooks/useApi";
 
@@ -23,16 +23,16 @@ export const novaPoshtaInitial: NovaPoshtaValues = {
 };
 
 const pickedFromList = (refName: "cityRef" | "warehouseRef") =>
-  Yup.string().when("deliveryType", {
-    is: "novaposhta",
-    then: (s) =>
-      s
-        .trim()
-        .required("Обов'язково")
-        .test("picked", "Виберіть зі списку", (_text, { parent }) =>
-          Boolean(parent.searchDown || parent[refName])
-        ),
-  });
+  string().when("deliveryType", ([deliveryType], s) =>
+    deliveryType === "novaposhta"
+      ? s
+          .trim()
+          .required("Обов'язково")
+          .test("picked", "Виберіть зі списку", (_text, { parent }) =>
+            Boolean(parent.searchDown || parent[refName])
+          )
+      : s
+  );
 
 export const novaPoshtaSchema = {
   city: pickedFromList("cityRef"),
@@ -78,6 +78,8 @@ export function NovaPoshtaFields() {
       />
       <SuggestField
         disabled={!(cityRef || searchDown)}
+        // A new city drops a branch search still running for the old one.
+        key={cityRef}
         label="Відділення або поштомат"
         minLength={0}
         name="warehouse"
