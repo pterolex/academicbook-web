@@ -1,12 +1,20 @@
 "use client";
+import { ListStatus } from "@/components/ListStatus";
 import { useAdminCategories } from "@/hooks/useAdminCategories";
 
 export function CategoriesScreen() {
-  const { rows } = useAdminCategories();
+  const { rows, loading, error, reload } = useAdminCategories();
 
   return (
     <div className="space-y-3">
       <h1 className="text-xl">Категорії</h1>
+      <ListStatus
+        count={rows.length}
+        emptyText="Категорій немає."
+        error={error}
+        loading={loading}
+        onRetry={reload}
+      />
       <table
         className="w-full border text-sm"
         style={{ borderColor: "var(--ab-border)" }}

@@ -1,45 +1,30 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
-import type { AdminBook } from "@/lib/ApiClient";
+import { useCallback, useState } from "react";
 import { useApi } from "./useApi";
+import { useApiData } from "./useApiData";
 
 export function useAdminBooks() {
   const api = useApi();
+  // Text in the search box; it counts only once the search is started.
   const [q, setQ] = useState("");
-  const [rows, setRows] = useState<AdminBook[]>([]);
-  const [page, setPage] = useState(1);
-  const [total, setTotal] = useState(0);
-  const [pageSize, setPageSize] = useState(50);
+  const [query, setQuery] = useState({ q: "", page: 1 });
 
-  const load = useCallback(
-    (query: string, p: number) => {
-      api.admin
-        .books(query || undefined, p)
-        .then((res) => {
-          setRows(res.items);
-          setTotal(res.total);
-          setPage(res.page);
-          setPageSize(res.pageSize);
-        })
-        .catch(() => {
-          setRows([]);
-          setTotal(0);
-        });
-    },
-    [api]
+  const { data, ...state } = useApiData(
+    useCallback(
+      () => api.admin.books(query.q || undefined, query.page),
+      [api, query]
+    )
   );
 
-  // Search resets to first page.
-  const search = useCallback(() => load(q, 1), [load, q]);
-
-  const goToPage = useCallback((p: number) => load(q, p), [load, q]);
-
-  // Initial load.
-  useEffect(() => {
-    load("", 1);
-  }, [load]);
-
-  const pageCount = Math.max(Math.ceil(total / pageSize), 1);
-
-  return { q, setQ, rows, search, page, pageCount, total, goToPage };
+  return {
+    q,
+    setQ,
+    search: () => setQuery({ q, page: 1 }),
+    goToPage: (page: number) => setQuery((prev) => ({ ...prev, page })),
+    rows: data?.items ?? [],
+    page: data?.page ?? 1,
+    pageCount: data ? Math.max(Math.ceil(data.total / data.pageSize), 1) : 1,
+    total: data?.total ?? 0,
+    ...state,
+  };
 }

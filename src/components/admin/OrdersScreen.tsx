@@ -1,21 +1,14 @@
 "use client";
 import { useState } from "react";
-import { fullName } from "@/components/admin/format";
+import { OrderRow } from "@/components/admin/OrderRow";
 import ConfirmModal from "@/components/ConfirmModal";
+import { ListStatus } from "@/components/ListStatus";
 import { useAdminOrders } from "@/hooks/useAdminOrders";
-import type { AdminOrder, OrderStatus } from "@/lib/ApiClient";
-import { ORDER_STATUS_LABEL } from "@/lib/order-status";
-
-const STATUSES: OrderStatus[] = [
-  "NEW",
-  "CONFIRMED",
-  "SHIPPED",
-  "DONE",
-  "CANCELLED",
-];
+import type { AdminOrder } from "@/lib/ApiClient";
 
 export function OrdersScreen() {
-  const { rows, busy, setStatus, deleteOrder } = useAdminOrders();
+  const { rows, loading, error, reload, busy, failed, setStatus, deleteOrder } =
+    useAdminOrders();
   const [pendingDelete, setPendingDelete] = useState<AdminOrder | null>(null);
 
   const confirmDelete = async () => {
@@ -29,6 +22,13 @@ export function OrdersScreen() {
   return (
     <div className="space-y-3">
       <h1 className="text-xl">Замовлення</h1>
+      <ListStatus
+        count={rows.length}
+        emptyText="Замовлень немає."
+        error={error}
+        loading={loading}
+        onRetry={reload}
+      />
       <table
         className="w-full border text-sm"
         style={{ borderColor: "var(--ab-border)" }}
@@ -45,85 +45,18 @@ export function OrdersScreen() {
           </tr>
         </thead>
         <tbody>
-          {rows.map((o) => (
-            <tr
-              className="border-t align-top"
-              key={o.id}
-              style={{ borderColor: "var(--ab-border)" }}
-            >
-              <td className="p-2 font-mono">{o.code}</td>
-              <td className="p-2">
-                <div>{fullName(o)}</div>
-                <div className="text-[color:var(--ab-muted)] text-xs">
-                  {o.email} · {o.phone}
-                </div>
-                <ul className="mt-1 text-xs">
-                  {o.items.map((i) => (
-                    <li key={i.id}>
-                      • {i.titleUa} × {i.qty}
-                    </li>
-                  ))}
-                </ul>
-                {o.notes && (
-                  <div className="mt-1 whitespace-pre-wrap text-xs">
-                    <b>Примітки:</b> {o.notes}
-                  </div>
-                )}
-              </td>
-              <td className="hidden p-2 text-xs md:table-cell">
-                {o.deliveryType === "novaposhta" ? (
-                  <div>
-                    <div>Нова пошта</div>
-                    <div className="text-[color:var(--ab-muted)]">
-                      {o.city}, {!o.warehouseRef && "відділення "}
-                      {o.warehouse}
-                    </div>
-                  </div>
-                ) : (
-                  <div>Самовивоз</div>
-                )}
-              </td>
-              <td className="p-2">{Number(o.subtotal).toFixed(2)} ₴</td>
-              <td className="hidden p-2 text-xs md:table-cell">
-                {new Date(o.createdAt).toLocaleString("uk")}
-              </td>
-              <td className="p-2">
-                <select
-                  className="border px-2 py-1"
-                  disabled={busy === o.id}
-                  onChange={(e) =>
-                    setStatus(o.id, e.target.value as OrderStatus)
-                  }
-                  style={{ borderColor: "var(--ab-border)" }}
-                  value={o.status}
-                >
-                  {STATUSES.map((s) => (
-                    <option key={s} value={s}>
-                      {ORDER_STATUS_LABEL[s]}
-                    </option>
-                  ))}
-                </select>
-              </td>
-              <td className="p-2">
-                <button
-                  className="border px-2 py-1 text-xs"
-                  disabled={busy === o.id}
-                  onClick={() => setPendingDelete(o)}
-                  style={{
-                    borderColor: "var(--ab-border)",
-                    color: "#c0392b",
-                    cursor: busy === o.id ? "not-allowed" : "pointer",
-                  }}
-                  type="button"
-                >
-                  Видалити
-                </button>
-              </td>
-            </tr>
+          {rows.map((order) => (
+            <OrderRow
+              busy={busy === order.id}
+              error={failed?.id === order.id ? failed.message : undefined}
+              key={order.id}
+              onDelete={() => setPendingDelete(order)}
+              onStatusChange={(status) => setStatus(order.id, status)}
+              order={order}
+            />
           ))}
         </tbody>
       </table>
-      {rows.length === 0 && <p className="text-sm">Замовлень немає.</p>}
 
       <ConfirmModal
         busy={pendingDelete ? busy === pendingDelete.id : false}

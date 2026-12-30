@@ -9,6 +9,7 @@ import {
 import { DateFilter } from "@/components/admin/DateFilter";
 import { KpiGrid } from "@/components/admin/KpiGrid";
 import { NewOrdersTable } from "@/components/admin/NewOrdersTable";
+import { ErrorNotice } from "@/components/ErrorNotice";
 import { useAdminStats } from "@/hooks/useAdminStats";
 import { daysIn } from "@/lib/date-range";
 
@@ -29,14 +30,7 @@ export function DashboardScreen() {
         />
       </div>
 
-      {error && (
-        <div
-          className="border p-2 text-sm"
-          style={{ borderColor: "#c0392b", color: "#c0392b" }}
-        >
-          Помилка: {error}
-        </div>
-      )}
+      {error && <ErrorNotice message={error} onRetry={reload} />}
 
       {stats ? (
         <>
@@ -68,7 +62,7 @@ export function DashboardScreen() {
           </div>
         </>
       ) : (
-        <p>Завантаження…</p>
+        loading && <p>Завантаження…</p>
       )}
     </div>
   );

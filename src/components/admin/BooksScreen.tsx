@@ -1,9 +1,21 @@
 "use client";
+import { ListStatus } from "@/components/ListStatus";
 import { useAdminBooks } from "@/hooks/useAdminBooks";
 
 export function BooksScreen() {
-  const { q, setQ, rows, search, page, pageCount, total, goToPage } =
-    useAdminBooks();
+  const {
+    q,
+    setQ,
+    search,
+    rows,
+    page,
+    pageCount,
+    total,
+    goToPage,
+    loading,
+    error,
+    reload,
+  } = useAdminBooks();
 
   return (
     <div className="space-y-3">
@@ -26,6 +38,13 @@ export function BooksScreen() {
           Знайти
         </button>
       </div>
+      <ListStatus
+        count={rows.length}
+        emptyText="Книг не знайдено."
+        error={error}
+        loading={loading}
+        onRetry={reload}
+      />
       <table
         className="w-full border text-sm"
         style={{ borderColor: "var(--ab-border)" }}

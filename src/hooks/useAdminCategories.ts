@@ -1,17 +1,12 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback } from "react";
 import { useApi } from "./useApi";
-import type { AdminCategory } from "@/lib/ApiClient";
+import { useApiData } from "./useApiData";
 
 export function useAdminCategories() {
   const api = useApi();
-  const [rows, setRows] = useState<AdminCategory[]>([]);
-
-  useEffect(() => {
-    api.admin.categories()
-      .then(setRows)
-      .catch(() => setRows([]));
-  }, [api]);
-
-  return { rows };
+  const { data, ...state } = useApiData(
+    useCallback(() => api.admin.categories(), [api])
+  );
+  return { rows: data ?? [], ...state };
 }

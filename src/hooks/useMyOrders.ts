@@ -1,21 +1,13 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback } from "react";
 import { useApi } from "./useApi";
-import { useAuth } from "@/store/auth";
-import type { MyOrder } from "@/lib/ApiClient";
+import { useApiData } from "./useApiData";
 
-export function useMyOrders(): MyOrder[] {
+// Orders of the signed-in customer.
+export function useMyOrders() {
   const api = useApi();
-  const user = useAuth((s) => s.user);
-  const [orders, setOrders] = useState<MyOrder[]>([]);
-
-  useEffect(() => {
-    if (!user) return;
-    api.orders
-      .mine()
-      .then(setOrders)
-      .catch(() => setOrders([]));
-  }, [api, user]);
-
-  return orders;
+  const { data, ...state } = useApiData(
+    useCallback(() => api.orders.mine(), [api])
+  );
+  return { orders: data ?? [], ...state };
 }
