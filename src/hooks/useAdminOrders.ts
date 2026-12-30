@@ -1,14 +1,15 @@
 "use client";
 import { useCallback, useState } from "react";
-import type { OrderStatus } from "@/lib/ApiClient";
+import { ADMIN_ORDERS_PAGE_SIZE, type OrderStatus } from "@/lib/ApiClient";
 import { errorMessage } from "@/lib/error-message";
 import { useApi } from "./useApi";
 import { useApiData } from "./useApiData";
 
 export function useAdminOrders() {
   const api = useApi();
+  const [page, setPage] = useState(1);
   const { data, reload, ...state } = useApiData(
-    useCallback(() => api.admin.orders(), [api])
+    useCallback(() => api.admin.orders(page), [api, page])
   );
   // ID of the order being changed.
   const [busy, setBusy] = useState<string | null>(null);
@@ -32,6 +33,9 @@ export function useAdminOrders() {
 
   return {
     rows: data ?? [],
+    page,
+    goToPage: setPage,
+    hasOlder: data?.length === ADMIN_ORDERS_PAGE_SIZE,
     reload,
     ...state,
     busy,
