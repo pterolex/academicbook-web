@@ -5,10 +5,10 @@ import { useEffect } from "react";
 
 export default function GlobalError({
   error,
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  retry: () => void;
 }) {
   useEffect(() => {
     captureException(error);
@@ -18,7 +18,7 @@ export default function GlobalError({
     <html lang="uk">
       <body>
         <h2>Щось пішло не так</h2>
-        <button onClick={() => reset()} type="button">
+        <button onClick={() => retry()} type="button">
           Спробувати ще раз
         </button>
       </body>
