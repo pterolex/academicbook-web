@@ -1,17 +1,10 @@
 "use client";
-import { useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
-import { useRequireAuth } from "@/hooks/useRequireAuth";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
 import { useLogout } from "@/hooks/useLogout";
-
-const NAV: Array<{ href: string; label: string }> = [
-  { href: "/admin", label: "Огляд" },
-  { href: "/admin/orders", label: "Замовлення" },
-  { href: "/admin/books", label: "Книги" },
-  { href: "/admin/categories", label: "Категорії" },
-  { href: "/admin/import", label: "Імпорт CSV" },
-];
+import { useRequireAuth } from "@/hooks/useRequireAuth";
+import { ADMIN_SECTIONS } from "@/lib/admin-nav";
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const user = useRequireAuth({ role: "ADMIN" });
@@ -20,11 +13,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
-  if (!user) return null;
+  if (!user) {
+    return null;
+  }
 
   return (
     <div
-      className="admin-shell min-h-screen flex"
+      className="admin-shell flex min-h-screen"
       style={{
         fontFamily:
           "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
@@ -35,35 +30,35 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       {/* Backdrop — only when drawer open on mobile */}
       {open && (
         <div
-          className="fixed inset-0 bg-black/40 z-30 md:hidden"
-          onClick={() => setOpen(false)}
           aria-hidden="true"
+          className="fixed inset-0 z-30 bg-black/40 md:hidden"
+          onClick={() => setOpen(false)}
         />
       )}
       <aside
-        className={`w-60 flex-shrink-0 flex flex-col fixed inset-y-0 left-0 z-40 transform transition-transform md:static md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-60 flex-shrink-0 transform flex-col transition-transform md:static md:translate-x-0 ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
         style={{ background: "#0f172a", color: "#e2e8f0" }}
       >
-        <div className="px-4 py-4 border-b border-slate-700">
-          <div className="text-xs uppercase tracking-wider text-slate-400">
+        <div className="border-slate-700 border-b px-4 py-4">
+          <div className="text-slate-400 text-xs uppercase tracking-wider">
             Адмін
           </div>
-          <div className="text-base font-semibold text-white">Академкнига</div>
-          <div className="text-xs text-slate-400 mt-1">
+          <div className="font-semibold text-base text-white">Академкнига</div>
+          <div className="mt-1 text-slate-400 text-xs">
             {user.name ?? user.email}
           </div>
         </div>
         <nav className="flex-1 py-3 text-sm">
-          {NAV.map((it) => {
+          {ADMIN_SECTIONS.map((it) => {
             const active = pathname === it.href;
             return (
               <Link
-                key={it.href}
-                href={it.href}
-                onClick={() => setOpen(false)}
                 className="block px-4 py-2 hover:bg-slate-800"
+                href={it.href}
+                key={it.href}
+                onClick={() => setOpen(false)}
                 style={{
                   background: active ? "#1e293b" : "transparent",
                   color: active ? "#fff" : "#cbd5e1",
@@ -77,42 +72,41 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             );
           })}
         </nav>
-        <div className="p-4 border-t border-slate-700 space-y-2 text-sm">
-          <Link
-            href="/"
-            className="block text-slate-300 hover:text-white"
-          >
+        <div className="space-y-2 border-slate-700 border-t p-4 text-sm">
+          <Link className="block text-slate-300 hover:text-white" href="/">
             ← На сайт
           </Link>
           <button
-            type="button"
+            className="text-slate-300 underline hover:text-white"
             onClick={async () => {
               await logout();
               router.push("/");
             }}
-            className="text-slate-300 hover:text-white underline"
+            type="button"
           >
             Вийти
           </button>
         </div>
       </aside>
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex min-w-0 flex-1 flex-col">
         {/* Mobile top bar with hamburger — hidden on desktop */}
         <div
-          className="md:hidden flex items-center gap-3 px-4 border-b border-slate-700"
+          className="flex items-center gap-3 border-slate-700 border-b px-4 md:hidden"
           style={{ background: "#0f172a", color: "#e2e8f0" }}
         >
           <button
-            type="button"
-            onClick={() => setOpen(true)}
             aria-label="Меню"
-            className="min-h-[44px] px-2 text-2xl leading-none text-white"
+            className="min-h-[44px] px-2 text-2xl text-white leading-none"
+            onClick={() => setOpen(true)}
+            type="button"
           >
             ☰
           </button>
-          <span className="text-base font-semibold text-white">Академкнига</span>
+          <span className="font-semibold text-base text-white">
+            Академкнига
+          </span>
         </div>
-        <main className="flex-1 p-4 md:p-6 overflow-x-auto">{children}</main>
+        <main className="flex-1 overflow-x-auto p-4 md:p-6">{children}</main>
       </div>
     </div>
   );

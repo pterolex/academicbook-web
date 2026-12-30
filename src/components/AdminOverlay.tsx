@@ -1,6 +1,11 @@
 "use client";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect } from "react";
+import {
+  ADMIN_SECTIONS,
+  type AdminSection,
+  adminSectionFor,
+} from "@/lib/admin-nav";
 import { useAdminOverlay } from "@/store/admin-overlay";
 import { useAuth } from "@/store/auth";
 
@@ -33,36 +38,15 @@ const ImportScreen = dynamic(
   { ssr: false, loading }
 );
 
-interface Section {
-  Component: React.ComponentType;
-  href: string;
-  label: string;
-}
-
-const HOME: Section = {
-  href: "/admin",
-  label: "Панель адміністрування",
-  Component: DashboardScreen,
+const SCREENS: Record<AdminSection["href"], React.ComponentType> = {
+  "/admin": DashboardScreen,
+  "/admin/orders": OrdersScreen,
+  "/admin/books": BooksScreen,
+  "/admin/categories": CategoriesScreen,
+  "/admin/import": ImportScreen,
 };
 
-const SECTIONS: Section[] = [
-  HOME,
-  { href: "/admin/orders", label: "Замовлення", Component: OrdersScreen },
-  { href: "/admin/books", label: "Книги", Component: BooksScreen },
-  {
-    href: "/admin/categories",
-    label: "Категорії",
-    Component: CategoriesScreen,
-  },
-  { href: "/admin/import", label: "Імпорт CSV", Component: ImportScreen },
-];
-
 const OVERLAY_HASH = /^#overlay=(\/admin[^&]*)/;
-
-// HOME's bare /admin prefix matches everything, so prefer a deeper section.
-function sectionFor(path: string): Section {
-  return SECTIONS.find((s) => s !== HOME && path.startsWith(s.href)) ?? HOME;
-}
 
 function hashFor(href: string): string {
   return `overlay=${href}`;
@@ -130,8 +114,8 @@ export function AdminOverlay() {
     return null;
   }
 
-  const active = sectionFor(path);
-  const Body = active.Component;
+  const active = adminSectionFor(path);
+  const Screen = SCREENS[active.href];
 
   return (
     <div className="ab-overlay-backdrop">
@@ -161,7 +145,7 @@ export function AdminOverlay() {
           </button>
         </div>
         <nav className="ab-overlay-tabs">
-          {SECTIONS.map((s) => (
+          {ADMIN_SECTIONS.map((s) => (
             <a
               className={s === active ? "ab-overlay-tab-active" : undefined}
               href={`#${hashFor(s.href)}`}
@@ -172,7 +156,7 @@ export function AdminOverlay() {
           ))}
         </nav>
         <div className="ab-overlay-body admin-shell">
-          <Body />
+          <Screen />
         </div>
       </div>
     </div>

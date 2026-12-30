@@ -3,16 +3,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { MouseEvent } from "react";
 import { useLogout } from "@/hooks/useLogout";
+import { ADMIN_SECTIONS, adminSectionFor } from "@/lib/admin-nav";
 import { useAdminOverlay } from "@/store/admin-overlay";
 import { useAuth } from "@/store/auth";
-
-const MENU: Array<{ href: string; label: string }> = [
-  { href: "/admin", label: "Панель" },
-  { href: "/admin/orders", label: "Замовлення" },
-  { href: "/admin/books", label: "Книги" },
-  { href: "/admin/categories", label: "Категорії" },
-  { href: "/admin/import", label: "Імпорт CSV" },
-];
 
 const SHORTCUTS: Array<{ href: string; label: string }> = [
   { href: "/admin/books", label: "+ Додати книгу" },
@@ -47,19 +40,16 @@ export function AdminToolbar() {
     window.location.hash = `overlay=${href}`;
   };
 
-  const isActive = (href: string) =>
-    href === "/admin"
-      ? overlayPath === "/admin"
-      : Boolean(overlayPath?.startsWith(href));
+  const active = overlayPath ? adminSectionFor(overlayPath) : null;
 
   return (
     <div className="ab-toolbar" id="admin-toolbar">
       <div className="ab-toolbar-bar">
         <ul className="ab-toolbar-menu">
-          {MENU.map((it) => (
+          {ADMIN_SECTIONS.map((it) => (
             <li key={it.href}>
               <Link
-                className={isActive(it.href) ? "ab-toolbar-active" : undefined}
+                className={it === active ? "ab-toolbar-active" : undefined}
                 href={it.href}
                 onClick={openOverlay(it.href)}
               >
