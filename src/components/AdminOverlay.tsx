@@ -1,12 +1,12 @@
 "use client";
 import dynamic from "next/dynamic";
-import { useEffect } from "react";
 import { closeOverlay, useOverlaySection } from "@/hooks/useOverlaySection";
 import {
   ADMIN_SECTIONS,
   type AdminSection,
   overlayHash,
 } from "@/lib/admin-nav";
+import { Modal } from "./Modal";
 
 const loading = () => <div className="ab-overlay-loading">Завантаження…</div>;
 
@@ -52,25 +52,6 @@ const SCREENS: Record<AdminSection["href"], React.ComponentType> = {
 export function AdminOverlay() {
   const section = useOverlaySection();
 
-  // Lock body scroll + Esc-to-close while open.
-  useEffect(() => {
-    if (!section) {
-      return;
-    }
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        closeOverlay();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = prev;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [section]);
-
   if (!section) {
     return null;
   }
@@ -78,20 +59,8 @@ export function AdminOverlay() {
   const Screen = SCREENS[section.href];
 
   return (
-    <div className="ab-overlay-backdrop">
-      <button
-        aria-label="Закрити"
-        className="ab-overlay-scrim"
-        onClick={closeOverlay}
-        tabIndex={-1}
-        type="button"
-      />
-      <div
-        aria-label={section.label}
-        aria-modal="true"
-        className="ab-overlay-panel"
-        role="dialog"
-      >
+    <Modal className="ab-overlay" label={section.label} onClose={closeOverlay}>
+      <div className="ab-overlay-panel">
         <div className="ab-overlay-titlebar">
           <span className="ab-overlay-title">{section.label}</span>
           <button
@@ -119,6 +88,6 @@ export function AdminOverlay() {
           <Screen />
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }

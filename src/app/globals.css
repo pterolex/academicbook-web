@@ -594,16 +594,28 @@ h2 {
 
 /* ============ Drupal-7 admin overlay ============ */
 /* Dimmed full-screen scrim behind the iframe panel. */
-.ab-overlay-backdrop {
+.ab-modal {
   position: fixed;
   inset: 0;
-  z-index: 2000;
   display: flex;
-  align-items: stretch;
+  align-items: center;
   justify-content: center;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
   padding: 24px;
+  color: inherit;
+  background: none;
 }
-.ab-overlay-scrim {
+/* The scrim below dims the page instead. */
+.ab-modal::backdrop {
+  background: none;
+}
+.ab-overlay {
+  align-items: stretch;
+}
+.ab-modal-scrim {
   position: absolute;
   inset: 0;
   padding: 0;
@@ -712,7 +724,7 @@ h2 {
   text-align: center;
 }
 @media (max-width: 768px) {
-  .ab-overlay-backdrop {
+  .ab-overlay {
     padding: 0;
   }
   .ab-overlay-panel {
@@ -732,7 +744,8 @@ h2 {
   color: var(--ab-text);
   background: var(--ab-page);
 }
-html:has(.ab-menu[open]) {
+html:has(.ab-menu[open]),
+html:has(.ab-modal[open]) {
   overflow: hidden;
 }
 .ab-menu-top {
