@@ -1,10 +1,11 @@
 "use client";
 import Link from "next/link";
-import { useCart } from "@/store/cart";
+import { PricesChangedNotice } from "@/components/PricesChangedNotice";
+import { cartSubtotal, useCart } from "@/store/cart";
 
-export function OrderSummary() {
+export function OrderSummary({ pricesChanged }: { pricesChanged: boolean }) {
   const items = useCart((s) => s.items);
-  const subtotal = useCart((s) => s.subtotal());
+  const subtotal = useCart(cartSubtotal);
   return (
     <div
       className="border p-3"
@@ -19,6 +20,7 @@ export function OrderSummary() {
           Змінити кошик
         </Link>
       </div>
+      {pricesChanged && <PricesChangedNotice />}
       <ul className="space-y-1 text-sm">
         {items.map((i) => (
           <li key={i.code}>

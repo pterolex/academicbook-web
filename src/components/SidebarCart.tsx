@@ -1,11 +1,11 @@
 "use client";
 import Link from "next/link";
 import { bookPath } from "@/lib/book";
-import { useCart } from "@/store/cart";
+import { cartSubtotal, useCart } from "@/store/cart";
 
 export function SidebarCart() {
   const items = useCart((s) => s.items);
-  const subtotal = useCart((s) => s.subtotal());
+  const subtotal = useCart(cartSubtotal);
   const remove = useCart((s) => s.remove);
 
   return (

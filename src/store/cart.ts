@@ -1,13 +1,15 @@
 "use client";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import type { CurrentBook } from "@/lib/ApiClient";
 
+// The catalogue owns price and stock. The copies here fill the screen until
+// `refresh` gets the current ones.
 export interface CartItem {
   code: string;
   price: number;
   qty: number;
   stock: number;
-  titleRu: string;
   titleUa: string;
 }
 
@@ -15,9 +17,10 @@ interface CartState {
   add: (item: Omit<CartItem, "qty">, qty?: number) => void;
   clear: () => void;
   items: CartItem[];
+  // Returns whether a price has changed.
+  refresh: (books: CurrentBook[]) => boolean;
   remove: (code: string) => void;
   setQty: (code: string, qty: number) => void;
-  subtotal: () => number;
 }
 
 export const useCart = create<CartState>()(
@@ -40,6 +43,18 @@ export const useCart = create<CartState>()(
             items: [...s.items, { ...item, qty: Math.min(item.stock, qty) }],
           };
         }),
+      refresh: (books) => {
+        const { items } = get();
+        const byCode = new Map(books.map((b) => [b.code, b]));
+        const next = items.map((item) => {
+          const book = byCode.get(item.code);
+          return book
+            ? { ...item, price: Number(book.price), stock: book.stock }
+            : item;
+        });
+        set({ items: next });
+        return next.some(({ price }, i) => price !== items[i].price);
+      },
       remove: (code) =>
         set((s) => ({ items: s.items.filter((i) => i.code !== code) })),
       setQty: (code, qty) =>
@@ -53,13 +68,15 @@ export const useCart = create<CartState>()(
             .filter((i) => i.qty > 0),
         })),
       clear: () => set({ items: [] }),
-      subtotal: () => get().items.reduce((s, i) => s + i.qty * i.price, 0),
     }),
     { name: "ab-cart" }
   )
 );
 
-// A selector, not a store method: a method reads the saved cart during
-// hydration, when React expects the empty one the server rendered.
-export const cartCount = ({ items }: CartState): number =>
+// Selectors, not store methods: a method reads the saved cart during hydration,
+// when React expects the empty one the server rendered.
+export const cartCount = ({ items }: Pick<CartState, "items">): number =>
   items.reduce((sum, i) => sum + i.qty, 0);
+
+export const cartSubtotal = ({ items }: Pick<CartState, "items">): number =>
+  items.reduce((sum, i) => sum + i.qty * i.price, 0);

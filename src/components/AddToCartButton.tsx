@@ -28,7 +28,6 @@ export function AddToCartButton({ book }: { book: Book }) {
         add({
           code: book.code,
           titleUa: book.titleUa,
-          titleRu: book.titleRu,
           price: Number(book.price),
           stock: book.stock,
         });

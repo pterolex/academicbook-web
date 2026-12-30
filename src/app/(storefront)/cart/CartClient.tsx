@@ -1,12 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useCart } from "@/store/cart";
+import { PricesChangedNotice } from "@/components/PricesChangedNotice";
+import { useFreshCart } from "@/hooks/useFreshCart";
+import { cartSubtotal, useCart } from "@/store/cart";
 import { CartRow } from "./CartRow";
 
 export function CartClient() {
   const items = useCart((s) => s.items);
-  const subtotal = useCart((s) => s.subtotal());
+  const { pricesChanged } = useFreshCart();
+  const subtotal = useCart(cartSubtotal);
 
   if (items.length === 0) {
     return (
@@ -21,6 +24,7 @@ export function CartClient() {
   return (
     <div className="space-y-4">
       <h1 className="text-xl">Кошик</h1>
+      {pricesChanged && <PricesChangedNotice />}
       <div className="overflow-x-auto">
         <table
           className="w-full border text-sm"

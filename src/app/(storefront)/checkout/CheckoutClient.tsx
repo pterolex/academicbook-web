@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ErrorNotice } from "@/components/ErrorNotice";
 import { FocusFirstError } from "@/components/FocusFirstError";
 import { FormField } from "@/components/FormField";
+import { useFreshCart } from "@/hooks/useFreshCart";
 import { usePlaceOrder } from "@/hooks/usePlaceOrder";
 import { submitWithStatus } from "@/lib/submit-with-status";
 import { useAuth } from "@/store/auth";
@@ -23,6 +24,7 @@ import { OrderSummary } from "./OrderSummary";
 export function CheckoutClient() {
   const isEmpty = useCart((s) => s.items.length === 0);
   const user = useAuth((s) => s.user);
+  const { pricesChanged } = useFreshCart();
   const placeOrder = usePlaceOrder();
   const router = useRouter();
 
@@ -84,7 +86,7 @@ export function CheckoutClient() {
           <FormField label="Примітки" name="notes" textarea />
 
           {!user && <CreateAccountFields />}
-          <OrderSummary />
+          <OrderSummary pricesChanged={pricesChanged} />
           {status && <ErrorNotice message={status} />}
           <button
             className="ab-btn-primary"

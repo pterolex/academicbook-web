@@ -44,12 +44,21 @@ export interface DeliveryPoint {
   ref: string;
 }
 
+// What can change about a book while it is in a cart.
+export interface CurrentBook {
+  code: string;
+  price: string;
+  stock: number;
+}
+
 export interface OrderInput {
   city?: string;
   cityRef?: string;
   createAccountPassword?: string;
   deliveryType: DeliveryType;
   email: string;
+  // The total the customer saw, such as "250.00".
+  expectedSubtotal: string;
   fatherName?: string;
   items: Array<{ code: string; qty: number }>;
   name: string;
@@ -311,6 +320,14 @@ export class ApiClient {
         json: input,
       }),
     logout: () => this.request<void>("/auth/logout", { method: "POST" }),
+  };
+
+  books = {
+    // Leaves out books that are no longer sold.
+    byCodes: (codes: string[]) => {
+      const query = new URLSearchParams(codes.map((code) => ["codes", code]));
+      return this.request<CurrentBook[]>(`/books/by-codes?${query}`);
+    },
   };
 
   orders = {
