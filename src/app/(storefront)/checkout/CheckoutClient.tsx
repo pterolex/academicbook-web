@@ -3,6 +3,7 @@
 import { Form, Formik } from "formik";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { ErrorNotice } from "@/components/ErrorNotice";
 import { FocusFirstError } from "@/components/FocusFirstError";
 import { FormField } from "@/components/FormField";
@@ -19,6 +20,7 @@ import {
   toOrderDetails,
 } from "./checkout-form";
 import { DeliveryChoice } from "./DeliveryChoice";
+import { OrderAccepted } from "./OrderAccepted";
 import { OrderSummary } from "./OrderSummary";
 
 export function CheckoutClient() {
@@ -27,6 +29,12 @@ export function CheckoutClient() {
   const { pricesChanged } = useFreshCart();
   const placeOrder = usePlaceOrder();
   const router = useRouter();
+  const [placedCode, setPlacedCode] = useState<string | null>(null);
+
+  // Before the check for an empty cart: placing the order empties it.
+  if (placedCode) {
+    return <OrderAccepted code={placedCode} />;
+  }
 
   if (isEmpty) {
     return (
@@ -42,6 +50,7 @@ export function CheckoutClient() {
       initialValues={initialCheckoutValues(user)}
       onSubmit={submitWithStatus(async (values) => {
         const code = await placeOrder(toOrderDetails(values, user !== null));
+        setPlacedCode(code);
         router.push(`/checkout/success?code=${code}`);
       })}
       validationSchema={checkoutSchema}
