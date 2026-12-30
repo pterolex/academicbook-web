@@ -3,7 +3,8 @@
 import { ListStatus } from "@/components/ListStatus";
 import { useMyOrders } from "@/hooks/useMyOrders";
 import type { MyOrder } from "@/lib/ApiClient";
-import { ORDER_STATUS_LABEL } from "@/lib/order-status";
+import { formatPrice } from "@/lib/money";
+import { ORDER_STATUSES } from "@/lib/order-status";
 
 function MyOrderCard({ order }: { order: MyOrder }) {
   return (
@@ -19,8 +20,7 @@ function MyOrderCard({ order }: { order: MyOrder }) {
         <span>{new Date(order.createdAt).toLocaleDateString("uk")}</span>
       </div>
       <div className="text-sm">
-        {ORDER_STATUS_LABEL[order.status]}, {Number(order.subtotal).toFixed(2)}{" "}
-        ₴
+        {ORDER_STATUSES[order.status].label}, {formatPrice(order.subtotal)}
       </div>
       <ul className="mt-1 text-[color:var(--ab-muted)] text-xs">
         {order.items.map((i) => (

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { bookPath } from "@/lib/book";
+import { formatPrice } from "@/lib/money";
 import { cartSubtotal, useCart } from "@/store/cart";
 
 export function SidebarCart() {
@@ -32,7 +33,7 @@ export function SidebarCart() {
                     }}
                   >
                     <span>
-                      {it.qty} × {Number(it.price).toFixed(2)} грн
+                      {it.qty} × {formatPrice(it.price)}
                     </span>
                     <button
                       className="underline"
@@ -52,7 +53,7 @@ export function SidebarCart() {
               ))}
             </ul>
             <p style={{ marginTop: 6, fontWeight: 700 }}>
-              Разом: {subtotal.toFixed(2)} грн
+              Разом: {formatPrice(subtotal)}
             </p>
             <p style={{ marginTop: 6 }}>
               <Link href="/cart">Переглянути</Link>

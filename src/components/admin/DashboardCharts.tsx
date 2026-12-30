@@ -17,8 +17,9 @@ import {
   YAxis,
 } from "recharts";
 import type { Stats } from "@/lib/ApiClient";
+import { ORDER_STATUSES } from "@/lib/order-status";
 import { Card } from "./Card";
-import { fmtUah, STATUS_COLOR, STATUS_LABEL } from "./format";
+import { fmtUah } from "./format";
 
 export function RevenueAreaChart({
   data,
@@ -28,23 +29,38 @@ export function RevenueAreaChart({
   rangeLabel: string;
 }) {
   return (
-    <Card title={`Виторг (${rangeLabel})`} className="lg:col-span-2">
-      <ResponsiveContainer width="100%" height={280}>
-        <AreaChart data={data} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
+    <Card className="lg:col-span-2" title={`Виторг (${rangeLabel})`}>
+      <ResponsiveContainer height={280} width="100%">
+        <AreaChart
+          data={data}
+          margin={{ top: 8, right: 16, bottom: 0, left: 0 }}
+        >
           <defs>
-            <linearGradient id="rev" x1="0" y1="0" x2="0" y2="1">
+            <linearGradient id="rev" x1="0" x2="0" y1="0" y2="1">
               <stop offset="0%" stopColor="#22c55e" stopOpacity={0.6} />
               <stop offset="100%" stopColor="#22c55e" stopOpacity={0.05} />
             </linearGradient>
           </defs>
           <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 3" />
-          <XAxis dataKey="day" tickFormatter={(d) => d.slice(5)} fontSize={11} />
-          <YAxis fontSize={11} tickFormatter={(v) => `${Math.round(v / 1000)}k`} />
+          <XAxis
+            dataKey="day"
+            fontSize={11}
+            tickFormatter={(d) => d.slice(5)}
+          />
+          <YAxis
+            fontSize={11}
+            tickFormatter={(v) => `${Math.round(v / 1000)}k`}
+          />
           <Tooltip
             formatter={(v) => fmtUah(Number(v))}
             labelFormatter={(l) => `Дата: ${l}`}
           />
-          <Area type="monotone" dataKey="revenue" stroke="#16a34a" fill="url(#rev)" />
+          <Area
+            dataKey="revenue"
+            fill="url(#rev)"
+            stroke="#16a34a"
+            type="monotone"
+          />
         </AreaChart>
       </ResponsiveContainer>
     </Card>
@@ -58,30 +74,28 @@ export function OrdersByStatusPie({
   data: Stats["ordersByStatus"];
   rangeLabel: string;
 }) {
+  const slices = data
+    .filter(({ count }) => count > 0)
+    .map(({ status, count }) => ({ ...ORDER_STATUSES[status], count, status }));
+
   return (
     <Card title={`Замовлення за статусом (${rangeLabel})`}>
-      <ResponsiveContainer width="100%" height={280}>
+      <ResponsiveContainer height={280} width="100%">
         <PieChart>
           <Pie
-            data={data.filter((s) => s.count > 0)}
+            data={slices}
             dataKey="count"
-            nameKey="status"
             innerRadius={50}
+            nameKey="plural"
             outerRadius={90}
             paddingAngle={2}
           >
-            {data.map((s) => (
-              <Cell key={s.status} fill={STATUS_COLOR[s.status]} />
+            {slices.map((s) => (
+              <Cell fill={s.color} key={s.status} />
             ))}
           </Pie>
-          <Tooltip
-            formatter={(v, _n, p) => [
-              String(v),
-              STATUS_LABEL[(p as { name: string }).name] ??
-                (p as { name: string }).name,
-            ]}
-          />
-          <Legend formatter={(val: string) => STATUS_LABEL[val] ?? val} />
+          <Tooltip />
+          <Legend />
         </PieChart>
       </ResponsiveContainer>
     </Card>
@@ -96,14 +110,27 @@ export function OrdersPerDayChart({
   rangeLabel: string;
 }) {
   return (
-    <Card title={`Замовлень на день (${rangeLabel})`} className="lg:col-span-2">
-      <ResponsiveContainer width="100%" height={240}>
-        <LineChart data={data} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
+    <Card className="lg:col-span-2" title={`Замовлень на день (${rangeLabel})`}>
+      <ResponsiveContainer height={240} width="100%">
+        <LineChart
+          data={data}
+          margin={{ top: 8, right: 16, bottom: 0, left: 0 }}
+        >
           <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 3" />
-          <XAxis dataKey="day" tickFormatter={(d) => d.slice(5)} fontSize={11} />
-          <YAxis fontSize={11} allowDecimals={false} />
+          <XAxis
+            dataKey="day"
+            fontSize={11}
+            tickFormatter={(d) => d.slice(5)}
+          />
+          <YAxis allowDecimals={false} fontSize={11} />
           <Tooltip />
-          <Line type="monotone" dataKey="orders" stroke="#0ea5e9" strokeWidth={2} dot={false} />
+          <Line
+            dataKey="orders"
+            dot={false}
+            stroke="#0ea5e9"
+            strokeWidth={2}
+            type="monotone"
+          />
         </LineChart>
       </ResponsiveContainer>
     </Card>
@@ -119,11 +146,24 @@ export function TopCategoriesBar({
 }) {
   return (
     <Card title={`Топ категорії (${rangeLabel})`}>
-      <ResponsiveContainer width="100%" height={240}>
-        <BarChart data={data} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
+      <ResponsiveContainer height={240} width="100%">
+        <BarChart
+          data={data}
+          margin={{ top: 8, right: 16, bottom: 0, left: 0 }}
+        >
           <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 3" />
-          <XAxis dataKey="nameUa" fontSize={10} interval={0} angle={-20} textAnchor="end" height={60} />
-          <YAxis fontSize={11} tickFormatter={(v) => `${Math.round(v / 1000)}k`} />
+          <XAxis
+            angle={-20}
+            dataKey="nameUa"
+            fontSize={10}
+            height={60}
+            interval={0}
+            textAnchor="end"
+          />
+          <YAxis
+            fontSize={11}
+            tickFormatter={(v) => `${Math.round(v / 1000)}k`}
+          />
           <Tooltip formatter={(v) => fmtUah(Number(v))} />
           <Bar dataKey="revenue" fill="#a78bfa" />
         </BarChart>
@@ -140,21 +180,27 @@ export function TopBooksBar({
   rangeLabel: string;
 }) {
   return (
-    <Card title={`Топ-10 книг за продажами (${rangeLabel})`} className="lg:col-span-3">
-      <ResponsiveContainer width="100%" height={Math.max(240, data.length * 32)}>
+    <Card
+      className="lg:col-span-3"
+      title={`Топ-10 книг за продажами (${rangeLabel})`}
+    >
+      <ResponsiveContainer
+        height={Math.max(240, data.length * 32)}
+        width="100%"
+      >
         <BarChart
           data={data}
           layout="vertical"
           margin={{ top: 8, right: 24, bottom: 0, left: 16 }}
         >
           <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 3" />
-          <XAxis type="number" fontSize={11} allowDecimals={false} />
+          <XAxis allowDecimals={false} fontSize={11} type="number" />
           <YAxis
-            type="category"
             dataKey="titleUa"
-            width={260}
             fontSize={11}
             tick={{ fill: "#334155" }}
+            type="category"
+            width={260}
           />
           <Tooltip
             formatter={(v, name) =>
@@ -162,8 +208,8 @@ export function TopBooksBar({
             }
           />
           <Legend />
-          <Bar dataKey="units" name="Шт." fill="#0ea5e9" />
-          <Bar dataKey="revenue" name="Виторг" fill="#22c55e" />
+          <Bar dataKey="units" fill="#0ea5e9" name="Шт." />
+          <Bar dataKey="revenue" fill="#22c55e" name="Виторг" />
         </BarChart>
       </ResponsiveContainer>
     </Card>

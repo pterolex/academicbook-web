@@ -1,4 +1,5 @@
 import type { Book } from "@/lib/api";
+import { formatPrice } from "@/lib/money";
 import { absoluteUrl } from "@/lib/seo";
 
 const AUTHOR_SEPARATOR = /^\s*-\s+/;
@@ -47,7 +48,7 @@ export function buyingSummary(book: Book): string {
     .join(", ");
   const name = details ? `${title} (${details})` : title;
   return book.stock > 0
-    ? `${name}: ціна ${book.price} ₴, є в наявності, самовивіз у Києві або доставка Новою поштою.`
+    ? `${name}: ціна ${formatPrice(book.price)}, є в наявності, самовивіз у Києві або доставка Новою поштою.`
     : `${name}: зараз немає в наявності.`;
 }
 

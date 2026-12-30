@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { PricesChangedNotice } from "@/components/PricesChangedNotice";
 import { useFreshCart } from "@/hooks/useFreshCart";
+import { formatPrice } from "@/lib/money";
 import { cartSubtotal, useCart } from "@/store/cart";
 import { CartRow } from "./CartRow";
 
@@ -53,7 +54,7 @@ export function CartClient() {
                 Разом
               </td>
               <td className="hidden p-2 sm:table-cell" />
-              <td className="p-2 text-right">{subtotal.toFixed(2)} ₴</td>
+              <td className="p-2 text-right">{formatPrice(subtotal)}</td>
               <td />
             </tr>
           </tfoot>

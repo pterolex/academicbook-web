@@ -159,10 +159,10 @@ export interface Stats {
     email: string;
     phone: string;
     subtotal: string;
-    status: string;
+    status: OrderStatus;
     createdAt: string;
   }>;
-  ordersByStatus: Array<{ status: string; count: number }>;
+  ordersByStatus: Array<{ status: OrderStatus; count: number }>;
   range: DateRange;
   revenueByDay: Array<{ day: string; revenue: number; orders: number }>;
   topBooks: Array<{

@@ -15,6 +15,7 @@ import {
 } from "@/lib/book";
 import { breadcrumbJsonLd } from "@/lib/breadcrumb";
 import { categoryName } from "@/lib/category";
+import { formatPrice } from "@/lib/money";
 import { publicPageMetadata } from "@/lib/seo";
 
 async function getBook(code: string): Promise<Book | null> {
@@ -86,7 +87,7 @@ export default async function BookPage({
       )}
       {book.author && <p className="text-lg">{book.author}</p>}
       <div className="flex items-center gap-4 py-1">
-        <div className="font-semibold text-2xl">{book.price} ₴</div>
+        <div className="font-semibold text-2xl">{formatPrice(book.price)}</div>
         <AddToCartButton book={book} />
       </div>
       <BookDetails book={book} />

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { PricesChangedNotice } from "@/components/PricesChangedNotice";
+import { formatPrice } from "@/lib/money";
 import { cartSubtotal, useCart } from "@/store/cart";
 
 export function OrderSummary({ pricesChanged }: { pricesChanged: boolean }) {
@@ -24,11 +25,11 @@ export function OrderSummary({ pricesChanged }: { pricesChanged: boolean }) {
       <ul className="space-y-1 text-sm">
         {items.map((i) => (
           <li key={i.code}>
-            {i.titleUa} × {i.qty} = {(i.price * i.qty).toFixed(2)} ₴
+            {i.titleUa} × {i.qty} = {formatPrice(i.price * i.qty)}
           </li>
         ))}
       </ul>
-      <div className="mt-2 font-semibold">Разом: {subtotal.toFixed(2)} ₴</div>
+      <div className="mt-2 font-semibold">Разом: {formatPrice(subtotal)}</div>
     </div>
   );
 }

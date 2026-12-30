@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { bookPath } from "@/lib/book";
+import { formatPrice } from "@/lib/money";
 import { type CartItem, useCart } from "@/store/cart";
 
 export function CartRow({ item }: { item: CartItem }) {
@@ -25,9 +26,9 @@ export function CartRow({ item }: { item: CartItem }) {
         />
       </td>
       <td className="hidden p-2 text-right sm:table-cell">
-        {item.price.toFixed(2)} ₴
+        {formatPrice(item.price)}
       </td>
-      <td className="p-2 text-right">{(item.price * item.qty).toFixed(2)} ₴</td>
+      <td className="p-2 text-right">{formatPrice(item.price * item.qty)}</td>
       <td className="p-2 text-right">
         <button
           aria-label={`Видалити «${item.titleUa}»`}

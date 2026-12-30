@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Book } from "@/lib/api";
 import { bookPath, titleWithoutAuthor } from "@/lib/book";
+import { formatPrice } from "@/lib/money";
 import { AddToCartButton } from "./AddToCartButton";
 
 export function BookCard({ book }: { book: Book }) {
@@ -20,7 +21,9 @@ export function BookCard({ book }: { book: Book }) {
         <div className="text-[color:var(--ab-muted)] text-sm">{edition}</div>
       )}
       <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3">
-        <span className="font-semibold text-base">{book.price} ₴</span>
+        <span className="font-semibold text-base">
+          {formatPrice(book.price)}
+        </span>
         <div className="relative z-10">
           <AddToCartButton book={book} />
         </div>

@@ -1,14 +1,7 @@
 import type { AdminOrder, OrderStatus } from "@/lib/ApiClient";
-import { ORDER_STATUS_LABEL } from "@/lib/order-status";
+import { formatPrice } from "@/lib/money";
+import { ORDER_STATUSES } from "@/lib/order-status";
 import { fullName } from "./format";
-
-const STATUSES: OrderStatus[] = [
-  "NEW",
-  "CONFIRMED",
-  "SHIPPED",
-  "DONE",
-  "CANCELLED",
-];
 
 function Customer({ order }: { order: AdminOrder }) {
   return (
@@ -74,7 +67,7 @@ export function OrderRow({
       <td className="hidden p-2 text-xs md:table-cell">
         <Delivery order={order} />
       </td>
-      <td className="p-2">{Number(order.subtotal).toFixed(2)} ₴</td>
+      <td className="p-2">{formatPrice(order.subtotal)}</td>
       <td className="hidden p-2 text-xs md:table-cell">
         {new Date(order.createdAt).toLocaleString("uk")}
       </td>
@@ -86,9 +79,9 @@ export function OrderRow({
           style={{ borderColor: "var(--ab-border)" }}
           value={order.status}
         >
-          {STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {ORDER_STATUS_LABEL[s]}
+          {Object.entries(ORDER_STATUSES).map(([status, { label }]) => (
+            <option key={status} value={status}>
+              {label}
             </option>
           ))}
         </select>

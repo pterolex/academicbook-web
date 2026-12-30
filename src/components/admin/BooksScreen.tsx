@@ -1,6 +1,7 @@
 "use client";
 import { useAdminBooks } from "@/hooks/useAdminBooks";
 import type { AdminBook } from "@/lib/ApiClient";
+import { formatPrice } from "@/lib/money";
 import { AdminTable, type Column, WIDE_ONLY } from "./AdminTable";
 import { PageButtons } from "./PageButtons";
 
@@ -51,7 +52,7 @@ function BookRow({ book }: { book: AdminBook }) {
       <td className="p-2">{book.titleUa}</td>
       <td className={`p-2 ${WIDE_ONLY}`}>{book.author}</td>
       <td className={`p-2 ${WIDE_ONLY}`}>{book.category?.nameUa}</td>
-      <td className="p-2">{book.price} ₴</td>
+      <td className="p-2">{formatPrice(book.price)}</td>
       <td className="p-2">{book.stock}</td>
     </tr>
   );
