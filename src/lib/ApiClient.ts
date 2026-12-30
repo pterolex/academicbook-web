@@ -190,6 +190,8 @@ export interface ImportHistoryRow {
   url: string | null;
 }
 
+const UNAUTHORIZED = 401;
+
 interface RequestOpts extends Omit<RequestInit, "body"> {
   body?: BodyInit;
   json?: unknown;
@@ -212,8 +214,9 @@ export interface ApiClientConfig {
   // Returns the current access token. Read for every request, so one client keeps
   // working when the token changes.
   getToken?: () => string | null;
-  // Called when refresh fails (refresh cookie missing/expired) — the session is
-  // dead and the caller should clear auth state / redirect to login.
+  // Called when the API refuses the refresh cookie (missing/expired) — the session
+  // is dead and the caller should clear auth state / redirect to login. Not called
+  // when the refresh fails for another reason, such as a lost connection.
   onAuthExpired?: () => void;
   // Called with the new access token after a successful silent refresh. The caller
   // must save it where getToken finds it: the failed request is retried with it.
@@ -254,7 +257,7 @@ export class ApiClient {
     if (!res.ok) {
       // Access token expired: silently refresh once, then retry the request.
       // Skip auth endpoints to avoid a refresh→refresh loop.
-      if (res.status === 401 && retry && !path.startsWith("/auth/")) {
+      if (res.status === UNAUTHORIZED && retry && !path.startsWith("/auth/")) {
         const newToken = await this.refreshToken();
         if (newToken) {
           return this.request<T>(path, opts, false);
@@ -270,31 +273,30 @@ export class ApiClient {
 
   // Exchanges the httpOnly refresh cookie for a fresh access token. Returns the
   // new token, or null if the session is no longer valid (triggers onAuthExpired).
+  // Throws if the API could not be asked: the session may still be good, so the
+  // user stays signed in and can try again.
   private refreshToken(): Promise<string | null> {
-    if (this.refreshPromise) {
-      return this.refreshPromise;
-    }
-    this.refreshPromise = (async () => {
-      try {
-        const res = await fetch(`${this.config.baseUrl}/auth/refresh`, {
-          method: "POST",
-          credentials: "include",
-        });
-        if (!res.ok) {
-          this.config.onAuthExpired?.();
-          return null;
-        }
-        const { accessToken } = (await res.json()) as { accessToken: string };
-        this.config.onTokenRefreshed?.(accessToken);
-        return accessToken;
-      } catch {
+    this.refreshPromise ??= this.requestNewToken().finally(() => {
+      this.refreshPromise = null;
+    });
+    return this.refreshPromise;
+  }
+
+  private async requestNewToken(): Promise<string | null> {
+    try {
+      const { accessToken } = await this.request<{ accessToken: string }>(
+        "/auth/refresh",
+        { method: "POST" }
+      );
+      this.config.onTokenRefreshed?.(accessToken);
+      return accessToken;
+    } catch (e) {
+      if (e instanceof ApiError && e.status === UNAUTHORIZED) {
         this.config.onAuthExpired?.();
         return null;
-      } finally {
-        this.refreshPromise = null;
       }
-    })();
-    return this.refreshPromise;
+      throw e;
+    }
   }
 
   auth = {

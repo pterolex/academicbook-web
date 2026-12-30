@@ -7,7 +7,7 @@ import { useAuth } from "@/store/auth";
 // request, so a refresh does not replace it. Hooks load data in effects that depend
 // on the client: a new one would make them load again and undo what the user typed.
 // On a 401 the client silently refreshes via the httpOnly cookie and saves the new
-// token; if the refresh fails the session is cleared.
+// token; if the API refuses the refresh the session is cleared.
 const client = new ApiClient({
   baseUrl: API_URL,
   getToken: () => useAuth.getState().accessToken,
