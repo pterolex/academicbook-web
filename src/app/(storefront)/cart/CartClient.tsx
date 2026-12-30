@@ -4,13 +4,14 @@ import Link from "next/link";
 import { PricesChangedNotice } from "@/components/PricesChangedNotice";
 import { useFreshCart } from "@/hooks/useFreshCart";
 import { formatPrice } from "@/lib/money";
-import { cartSubtotal, useCart } from "@/store/cart";
+import { cartSubtotal, hasShortage, useCart } from "@/store/cart";
 import { CartRow } from "./CartRow";
 
 export function CartClient() {
   const items = useCart((s) => s.items);
   const { pricesChanged } = useFreshCart();
   const subtotal = useCart(cartSubtotal);
+  const short = useCart(hasShortage);
 
   if (items.length === 0) {
     return (
@@ -68,9 +69,15 @@ export function CartClient() {
         >
           Продовжити покупки
         </Link>
-        <Link className="ab-btn-primary" href="/checkout">
-          Оформити замовлення
-        </Link>
+        {short ? (
+          <button className="ab-btn-primary" disabled type="button">
+            Оформити замовлення
+          </button>
+        ) : (
+          <Link className="ab-btn-primary" href="/checkout">
+            Оформити замовлення
+          </Link>
+        )}
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { PricesChangedNotice } from "@/components/PricesChangedNotice";
+import { StockNotice } from "@/components/StockNotice";
 import { formatPrice } from "@/lib/money";
 import { cartSubtotal, useCart } from "@/store/cart";
 
@@ -26,6 +27,7 @@ export function OrderSummary({ pricesChanged }: { pricesChanged: boolean }) {
         {items.map((i) => (
           <li key={i.code}>
             {i.titleUa} × {i.qty} = {formatPrice(i.price * i.qty)}
+            <StockNotice item={i} />
           </li>
         ))}
       </ul>

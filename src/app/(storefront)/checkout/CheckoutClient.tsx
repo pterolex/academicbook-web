@@ -11,7 +11,7 @@ import { useFreshCart } from "@/hooks/useFreshCart";
 import { usePlaceOrder } from "@/hooks/usePlaceOrder";
 import { submitWithStatus } from "@/lib/submit-with-status";
 import { useAuth } from "@/store/auth";
-import { useCart } from "@/store/cart";
+import { hasShortage, useCart } from "@/store/cart";
 import { CreateAccountFields } from "./CreateAccountFields";
 import {
   type CheckoutValues,
@@ -25,6 +25,7 @@ import { OrderSummary } from "./OrderSummary";
 
 export function CheckoutClient() {
   const isEmpty = useCart((s) => s.items.length === 0);
+  const short = useCart(hasShortage);
   const user = useAuth((s) => s.user);
   const { pricesChanged } = useFreshCart();
   const placeOrder = usePlaceOrder();
@@ -59,6 +60,12 @@ export function CheckoutClient() {
         <Form className="max-w-2xl space-y-4">
           <h1 className="text-xl">Оформлення замовлення</h1>
           <FocusFirstError />
+          {short && (
+            <p className="text-red-600 text-sm" role="status">
+              Деяких книг немає в потрібній кількості.{" "}
+              <Link href="/cart">Змініть кошик</Link>, щоб оформити замовлення.
+            </p>
+          )}
           <FormField
             autoComplete="family-name"
             label="Прізвище"
@@ -99,7 +106,7 @@ export function CheckoutClient() {
           {status && <ErrorNotice message={status} />}
           <button
             className="ab-btn-primary"
-            disabled={isSubmitting}
+            disabled={isSubmitting || short}
             type="submit"
           >
             {isSubmitting ? "Відправлення…" : "Підтвердити замовлення"}

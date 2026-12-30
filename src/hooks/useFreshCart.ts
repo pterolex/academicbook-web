@@ -14,7 +14,7 @@ export function useRefreshCart(): () => Promise<boolean> {
       return false;
     }
     const books = await api.books.byCodes(codes);
-    return useCart.getState().refresh(books);
+    return useCart.getState().refresh(codes, books);
   }, [api]);
 }
 
