@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { useLogout } from "@/hooks/useLogout";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
@@ -9,7 +9,6 @@ import { ADMIN_SECTIONS } from "@/lib/admin-nav";
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const user = useRequireAuth({ role: "ADMIN" });
   const logout = useLogout();
-  const router = useRouter();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -78,10 +77,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </Link>
           <button
             className="text-slate-300 underline hover:text-white"
-            onClick={async () => {
-              await logout();
-              router.push("/");
-            }}
+            onClick={logout}
             type="button"
           >
             Вийти

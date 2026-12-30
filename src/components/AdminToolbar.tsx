@@ -1,6 +1,5 @@
 "use client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import type { MouseEvent } from "react";
 import { useLogout } from "@/hooks/useLogout";
 import { ADMIN_SECTIONS, adminSectionFor } from "@/lib/admin-nav";
@@ -15,7 +14,6 @@ const SHORTCUTS: Array<{ href: string; label: string }> = [
 export function AdminToolbar() {
   const user = useAuth((s) => s.user);
   const logout = useLogout();
-  const router = useRouter();
   const overlayPath = useAdminOverlay((s) => s.path);
 
   if (user?.role !== "ADMIN") {
@@ -62,13 +60,7 @@ export function AdminToolbar() {
           <span className="ab-toolbar-hello">
             Вітаємо, {user.name ?? user.email}
           </span>
-          <button
-            onClick={async () => {
-              await logout();
-              router.push("/");
-            }}
-            type="button"
-          >
+          <button onClick={logout} type="button">
             Вийти
           </button>
         </div>
