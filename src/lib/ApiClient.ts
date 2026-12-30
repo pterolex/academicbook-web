@@ -1,3 +1,4 @@
+import { ApiError, ConnectionError } from "@/lib/api-error";
 import type { SessionUser } from "@/store/auth";
 
 // Client-side API layer for mutations, auth, and admin queries.
@@ -5,11 +6,6 @@ import type { SessionUser } from "@/store/auth";
 // Next.js fetch tags / ISR; this class owns everything that runs in the browser
 // with a bearer token. Dependencies (base URL, token) are injected via the
 // constructor so the same class works in tests with a mock config.
-
-export interface ApiError extends Error {
-  body?: unknown;
-  status?: number;
-}
 
 export interface AuthResult {
   accessToken: string;
@@ -243,6 +239,8 @@ export class ApiClient {
         ...(headers as Record<string, string> | undefined),
       },
       body: json === undefined ? body : JSON.stringify(json),
+    }).catch((cause) => {
+      throw new ConnectionError("No answer from the API", { cause });
     });
 
     if (!res.ok) {
@@ -254,15 +252,7 @@ export class ApiClient {
           return this.request<T>(path, opts, false);
         }
       }
-      const respBody = await res.json().catch(() => null);
-      const message =
-        typeof respBody === "object" && respBody && "message" in respBody
-          ? String((respBody as { message: unknown }).message)
-          : res.statusText;
-      const err = new Error(message) as ApiError;
-      err.status = res.status;
-      err.body = respBody;
-      throw err;
+      throw await ApiError.from(res);
     }
     if (res.status === 204) {
       return undefined as T;

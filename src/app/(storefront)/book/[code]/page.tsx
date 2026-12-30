@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { AddToCartButton } from "@/components/AddToCartButton";
 import { BreadcrumbTrail } from "@/components/BreadcrumbTrail";
 import { api, type Book } from "@/lib/api";
+import { ApiError } from "@/lib/api-error";
 import { bindingName, titleWithoutAuthor } from "@/lib/book";
 import { categoryName } from "@/lib/category";
 import { SITE_URL } from "@/lib/env";
@@ -13,7 +14,7 @@ async function getBook(code: string): Promise<Book | null> {
   try {
     return await api.bookByCode(code);
   } catch (e) {
-    if ((e as Error & { status?: number }).status === 404) {
+    if (e instanceof ApiError && e.status === 404) {
       return null;
     }
     throw e;
