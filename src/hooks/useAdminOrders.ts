@@ -8,7 +8,7 @@ import { useApiData } from "./useApiData";
 export function useAdminOrders() {
   const api = useApi();
   const [page, setPage] = useState(1);
-  const { data, reload, ...state } = useApiData(
+  const { data, outdated, reload, ...state } = useApiData(
     useCallback(() => api.admin.orders(page), [api, page])
   );
   // IDs of the orders being changed.
@@ -32,7 +32,8 @@ export function useAdminOrders() {
   };
 
   return {
-    rows: data ?? [],
+    // The orders of the previous page would look like this one.
+    rows: data && !outdated ? data : [],
     page,
     goToPage: setPage,
     hasOlder: data?.length === ADMIN_ORDERS_PAGE_SIZE,

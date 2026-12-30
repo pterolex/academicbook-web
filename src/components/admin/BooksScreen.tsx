@@ -1,105 +1,79 @@
 "use client";
-import { ListStatus } from "@/components/ListStatus";
 import { useAdminBooks } from "@/hooks/useAdminBooks";
+import type { AdminBook } from "@/lib/ApiClient";
+import { AdminTable, type Column, WIDE_ONLY } from "./AdminTable";
+import { PageButtons } from "./PageButtons";
+
+const COLUMNS: Column[] = [
+  { title: "Код" },
+  { title: "Назва" },
+  { title: "Автор", className: WIDE_ONLY },
+  { title: "Категорія", className: WIDE_ONLY },
+  { title: "Ціна" },
+  { title: "Залишок" },
+];
+
+function BookSearch({
+  value,
+  onChange,
+  onSearch,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  onSearch: () => void;
+}) {
+  return (
+    <div className="flex gap-2">
+      <input
+        className="flex-1 border px-3 py-1"
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => e.key === "Enter" && onSearch()}
+        placeholder="Пошук за назвою, автором або кодом"
+        style={{ borderColor: "var(--ab-border)" }}
+        value={value}
+      />
+      <button
+        className="border px-3"
+        onClick={onSearch}
+        style={{ borderColor: "var(--ab-border)" }}
+        type="button"
+      >
+        Знайти
+      </button>
+    </div>
+  );
+}
+
+function BookRow({ book }: { book: AdminBook }) {
+  return (
+    <tr className="border-t" style={{ borderColor: "var(--ab-border)" }}>
+      <td className="p-2 font-mono text-xs">{book.code}</td>
+      <td className="p-2">{book.titleUa}</td>
+      <td className={`p-2 ${WIDE_ONLY}`}>{book.author}</td>
+      <td className={`p-2 ${WIDE_ONLY}`}>{book.category?.nameUa}</td>
+      <td className="p-2">{book.price} ₴</td>
+      <td className="p-2">{book.stock}</td>
+    </tr>
+  );
+}
 
 export function BooksScreen() {
-  const {
-    q,
-    setQ,
-    search,
-    rows,
-    page,
-    pageCount,
-    total,
-    goToPage,
-    loading,
-    error,
-    reload,
-  } = useAdminBooks();
+  const { q, setQ, search, page, pageCount, total, goToPage, ...list } =
+    useAdminBooks();
 
   return (
     <div className="space-y-3">
       <h1 className="text-xl">Книги</h1>
-      <div className="flex gap-2">
-        <input
-          className="flex-1 border px-3 py-1"
-          onChange={(e) => setQ(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && search()}
-          placeholder="Пошук за назвою, автором або кодом"
-          style={{ borderColor: "var(--ab-border)" }}
-          value={q}
-        />
-        <button
-          className="border px-3"
-          onClick={search}
-          style={{ borderColor: "var(--ab-border)" }}
-          type="button"
-        >
-          Знайти
-        </button>
-      </div>
-      <ListStatus
-        count={rows.length}
-        emptyText="Книг не знайдено."
-        error={error}
-        loading={loading}
-        onRetry={reload}
-      />
-      <table
-        className="w-full border text-sm"
-        style={{ borderColor: "var(--ab-border)" }}
-      >
-        <thead style={{ background: "var(--ab-bg-alt)" }}>
-          <tr className="text-left">
-            <th className="p-2">Код</th>
-            <th className="p-2">Назва</th>
-            <th className="hidden p-2 md:table-cell">Автор</th>
-            <th className="hidden p-2 md:table-cell">Категорія</th>
-            <th className="p-2">Ціна</th>
-            <th className="p-2">Залишок</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((b) => (
-            <tr
-              className="border-t"
-              key={b.id}
-              style={{ borderColor: "var(--ab-border)" }}
-            >
-              <td className="p-2 font-mono text-xs">{b.code}</td>
-              <td className="p-2">{b.titleUa}</td>
-              <td className="hidden p-2 md:table-cell">{b.author}</td>
-              <td className="hidden p-2 md:table-cell">{b.category?.nameUa}</td>
-              <td className="p-2">{b.price} ₴</td>
-              <td className="p-2">{b.stock}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      {!error && (
-        <div className="flex items-center gap-3 text-sm">
-          <button
-            className="border px-3 py-1 disabled:opacity-40"
-            disabled={page <= 1}
-            onClick={() => goToPage(page - 1)}
-            style={{ borderColor: "var(--ab-border)" }}
-            type="button"
-          >
-            ← Назад
-          </button>
-          <span>
-            Сторінка {page} з {pageCount} ({total})
-          </span>
-          <button
-            className="border px-3 py-1 disabled:opacity-40"
-            disabled={page >= pageCount}
-            onClick={() => goToPage(page + 1)}
-            style={{ borderColor: "var(--ab-border)" }}
-            type="button"
-          >
-            Вперед →
-          </button>
-        </div>
+      <BookSearch onChange={setQ} onSearch={search} value={q} />
+      <AdminTable columns={COLUMNS} emptyText="Книг не знайдено." list={list}>
+        {list.rows.map((book) => (
+          <BookRow book={book} key={book.id} />
+        ))}
+      </AdminTable>
+      {!list.error && (
+        <PageButtons hasNext={page < pageCount} onPage={goToPage} page={page}>
+          Сторінка {page} з {pageCount} ({total})
+        </PageButtons>
       )}
     </div>
   );

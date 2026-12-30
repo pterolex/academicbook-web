@@ -51,12 +51,7 @@ export function ImportScreen() {
         />
       )}
 
-      <ImportHistoryTable
-        error={history.error}
-        loading={history.loading}
-        onReload={history.reload}
-        rows={history.rows}
-      />
+      <ImportHistoryTable list={history} />
     </div>
   );
 }
