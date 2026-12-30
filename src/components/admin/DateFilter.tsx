@@ -1,5 +1,5 @@
 import type { DateRange } from "@/lib/ApiClient";
-import { presetRange } from "./format";
+import { presetRange } from "@/lib/date-range";
 
 const PRESETS: Array<{ label: string; days: number }> = [
   { label: "7 дн.", days: 7 },
@@ -23,38 +23,38 @@ export function DateFilter({
     <div className="flex flex-wrap items-center gap-2 text-sm">
       {PRESETS.map((p) => (
         <button
+          className="rounded-sm border bg-white px-2 py-1"
           key={p.days}
-          type="button"
           onClick={() => onChange(presetRange(p.days))}
-          className="px-2 py-1 border rounded-sm bg-white"
           style={{ borderColor: "#e2e8f0" }}
+          type="button"
         >
           {p.label}
         </button>
       ))}
       <input
-        type="date"
-        value={range.from}
+        className="rounded-sm border bg-white px-2 py-1"
         max={range.to}
         onChange={(e) => onChange({ ...range, from: e.target.value })}
-        className="border px-2 py-1 rounded-sm bg-white"
         style={{ borderColor: "#e2e8f0" }}
+        type="date"
+        value={range.from}
       />
       <span className="text-slate-500">→</span>
       <input
-        type="date"
-        value={range.to}
+        className="rounded-sm border bg-white px-2 py-1"
         min={range.from}
         onChange={(e) => onChange({ ...range, to: e.target.value })}
-        className="border px-2 py-1 rounded-sm bg-white"
         style={{ borderColor: "#e2e8f0" }}
+        type="date"
+        value={range.to}
       />
       <button
-        type="button"
-        onClick={onReload}
+        className="rounded-sm px-3 py-1 text-white disabled:opacity-50"
         disabled={loading}
-        className="px-3 py-1 rounded-sm text-white disabled:opacity-50"
+        onClick={onReload}
         style={{ background: "#0f172a" }}
+        type="button"
       >
         {loading ? "…" : "Оновити"}
       </button>

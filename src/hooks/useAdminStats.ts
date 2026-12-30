@@ -1,8 +1,8 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { useApi } from "./useApi";
-import { presetRange } from "@/components/admin/format";
 import type { DateRange, Stats } from "@/lib/ApiClient";
+import { presetRange } from "@/lib/date-range";
+import { useApi } from "./useApi";
 
 export function useAdminStats() {
   const api = useApi();

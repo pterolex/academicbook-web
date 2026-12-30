@@ -5,29 +5,32 @@ import { useAdminOverlay } from "@/store/admin-overlay";
 
 const loading = () => <div className="ab-overlay-loading">Завантаження…</div>;
 
-// Admin pages are plain client components (data via client hooks + the shared
-// auth store), so they render directly inside the overlay — no iframe. Lazy so
+// The same screens as on the /admin pages, rendered here without an iframe. Lazy so
 // admin code stays out of the storefront bundle until the overlay opens.
-const AdminHome = dynamic(() => import("@/app/(admin)/admin/page"), {
-  ssr: false,
-  loading,
-});
-const AdminOrders = dynamic(() => import("@/app/(admin)/admin/orders/page"), {
-  ssr: false,
-  loading,
-});
-const AdminBooks = dynamic(() => import("@/app/(admin)/admin/books/page"), {
-  ssr: false,
-  loading,
-});
-const AdminCategories = dynamic(
-  () => import("@/app/(admin)/admin/categories/page"),
+const DashboardScreen = dynamic(
+  () =>
+    import("@/components/admin/DashboardScreen").then((m) => m.DashboardScreen),
   { ssr: false, loading }
 );
-const AdminImport = dynamic(() => import("@/app/(admin)/admin/import/page"), {
-  ssr: false,
-  loading,
-});
+const OrdersScreen = dynamic(
+  () => import("@/components/admin/OrdersScreen").then((m) => m.OrdersScreen),
+  { ssr: false, loading }
+);
+const BooksScreen = dynamic(
+  () => import("@/components/admin/BooksScreen").then((m) => m.BooksScreen),
+  { ssr: false, loading }
+);
+const CategoriesScreen = dynamic(
+  () =>
+    import("@/components/admin/CategoriesScreen").then(
+      (m) => m.CategoriesScreen
+    ),
+  { ssr: false, loading }
+);
+const ImportScreen = dynamic(
+  () => import("@/components/admin/ImportScreen").then((m) => m.ImportScreen),
+  { ssr: false, loading }
+);
 
 interface Section {
   Component: React.ComponentType;
@@ -38,15 +41,19 @@ interface Section {
 const HOME: Section = {
   href: "/admin",
   label: "Панель адміністрування",
-  Component: AdminHome,
+  Component: DashboardScreen,
 };
 
 const SECTIONS: Section[] = [
   HOME,
-  { href: "/admin/orders", label: "Замовлення", Component: AdminOrders },
-  { href: "/admin/books", label: "Книги", Component: AdminBooks },
-  { href: "/admin/categories", label: "Категорії", Component: AdminCategories },
-  { href: "/admin/import", label: "Імпорт CSV", Component: AdminImport },
+  { href: "/admin/orders", label: "Замовлення", Component: OrdersScreen },
+  { href: "/admin/books", label: "Книги", Component: BooksScreen },
+  {
+    href: "/admin/categories",
+    label: "Категорії",
+    Component: CategoriesScreen,
+  },
+  { href: "/admin/import", label: "Імпорт CSV", Component: ImportScreen },
 ];
 
 const OVERLAY_HASH = /^#overlay=(\/admin[^&]*)/;
