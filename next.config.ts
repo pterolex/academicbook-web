@@ -1,4 +1,4 @@
-import { withSentryConfig } from "@sentry/nextjs";
+import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -33,5 +33,4 @@ export default withSentryConfig(nextConfig, {
   silent: !process.env.CI,
   // Route Sentry requests through Next.js to dodge ad-blockers.
   tunnelRoute: "/monitoring",
-  disableLogger: true,
 });

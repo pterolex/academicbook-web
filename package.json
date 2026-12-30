@@ -1,6 +1,6 @@
 {
   "dependencies": {
-    "@sentry/nextjs": "^10.78.3",
+    "@sentry/nextjs": "^11.29.0",
     "formik": "^2.4.9",
     "next": "16.5.3",
     "react": "19.3.1",
@@ -14,7 +14,7 @@
   "devDependencies": {
     "@biomejs/biome": "2.4.16",
     "@tailwindcss/postcss": "^4.3.5",
-    "@types/node": "^20.19.43",
+    "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.5",
@@ -22,7 +22,7 @@
     "husky": "^9.1.7",
     "lint-staged": "^17.7.1",
     "tailwindcss": "^4.3.5",
-    "typescript": "^5.9.3",
+    "typescript": "^6.0.3",
     "ultracite": "7.8.4"
   },
   "name": "academicbook-web",
