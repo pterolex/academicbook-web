@@ -1,14 +1,14 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { useApi } from "./useApi";
-import { useAuth } from "@/store/auth";
 import type { ImportHistoryRow, ImportReport } from "@/lib/ApiClient";
+import { useAuth } from "@/store/auth";
+import { useApi } from "./useApi";
 
 export type ImportMode = "url" | "file";
 
 export function useImport() {
   const api = useApi();
-  const token = useAuth((s) => s.accessToken);
+  const signedIn = useAuth((s) => s.user !== null);
 
   const [mode, setMode] = useState<ImportMode>("url");
   const [file, setFile] = useState<File | null>(null);
@@ -39,20 +39,26 @@ export function useImport() {
   }, [api]);
 
   useEffect(() => {
-    if (!token) return;
+    if (!signedIn) {
+      return;
+    }
     api.admin
       .importSource()
       .then((d) => {
         setDefaultUrl(d.url);
         setUrl(d.url);
       })
-      .catch(() => {});
+      .catch(() => {
+        // Without the default the field starts empty and a URL can still be typed.
+      });
     loadHistory();
-  }, [api, token, loadHistory]);
+  }, [api, signedIn, loadHistory]);
 
   const run = useCallback(
     async (dryRun: boolean) => {
-      if (mode === "file" && !file) return;
+      if (mode === "file" && !file) {
+        return;
+      }
       setBusy(true);
       setError(null);
       const confirmDelete =
@@ -64,10 +70,12 @@ export function useImport() {
             : await api.admin.importUrl(
                 url && url !== defaultUrl ? url : undefined,
                 dryRun,
-                confirmDelete,
+                confirmDelete
               );
         setReport(r);
-        if (r.committed) loadHistory();
+        if (r.committed) {
+          loadHistory();
+        }
       } catch (e) {
         setError((e as Error).message);
       } finally {
@@ -84,7 +92,7 @@ export function useImport() {
       report,
       deleteConfirmed,
       setReport,
-    ],
+    ]
   );
 
   const changeMode = (m: ImportMode) => {

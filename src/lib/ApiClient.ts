@@ -205,14 +205,15 @@ function qs(
 
 export interface ApiClientConfig {
   baseUrl: string;
+  // Returns the current access token. Read for every request, so one client keeps
+  // working when the token changes.
+  getToken?: () => string | null;
   // Called when refresh fails (refresh cookie missing/expired) — the session is
   // dead and the caller should clear auth state / redirect to login.
   onAuthExpired?: () => void;
-  // Called with the new access token after a successful silent refresh, so the
-  // caller can persist it (e.g. into the auth store). The client also updates
-  // its own token for retried/subsequent requests.
+  // Called with the new access token after a successful silent refresh. The caller
+  // must save it where getToken finds it: the failed request is retried with it.
   onTokenRefreshed?: (token: string) => void;
-  token?: string | null;
 }
 
 export class ApiClient {
@@ -232,14 +233,13 @@ export class ApiClient {
     retry = true
   ): Promise<T> {
     const { json, body, headers, ...rest } = opts;
+    const token = this.config.getToken?.();
     const res = await fetch(`${this.config.baseUrl}${path}`, {
       ...rest,
       credentials: "include",
       headers: {
         ...(json === undefined ? {} : { "Content-Type": "application/json" }),
-        ...(this.config.token
-          ? { Authorization: `Bearer ${this.config.token}` }
-          : {}),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(headers as Record<string, string> | undefined),
       },
       body: json === undefined ? body : JSON.stringify(json),
@@ -287,7 +287,6 @@ export class ApiClient {
           return null;
         }
         const { accessToken } = (await res.json()) as { accessToken: string };
-        this.config.token = accessToken;
         this.config.onTokenRefreshed?.(accessToken);
         return accessToken;
       } catch {

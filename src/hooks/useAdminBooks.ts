@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { useApi } from "./useApi";
 import type { AdminBook } from "@/lib/ApiClient";
+import { useApi } from "./useApi";
 
 export function useAdminBooks() {
   const api = useApi();
@@ -26,7 +26,7 @@ export function useAdminBooks() {
           setTotal(0);
         });
     },
-    [api],
+    [api]
   );
 
   // Search resets to first page.
@@ -34,7 +34,7 @@ export function useAdminBooks() {
 
   const goToPage = useCallback((p: number) => load(q, p), [load, q]);
 
-  // Initial load and reload when the token-bound client changes.
+  // Initial load.
   useEffect(() => {
     load("", 1);
   }, [load]);
