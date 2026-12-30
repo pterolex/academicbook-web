@@ -47,9 +47,9 @@ Invisible bot protection on the register, login, and checkout forms.
   `GoogleReCaptchaProvider` (loaded via the storefront layout). When
   `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` is unset it renders children directly (no-op) so dev
   works without keys.
-- **Token per submit:** each form calls `useGoogleReCaptcha()` and, in its submit handler,
-  `executeRecaptcha(action)` with `action` = `register` / `login` / `checkout`. The token
-  is sent to the API as `recaptchaToken`.
+- **Token per submit:** `useLogin`, `useRegister` and `usePlaceOrder` get a token from
+  `useRecaptchaToken(action)` with `action` = `register` / `login` / `checkout` and send it
+  to the API as `recaptchaToken`.
 - **API types:** `LoginInput`, `RegisterInput`, `OrderInput` in `src/lib/ApiClient.ts`
   carry the required `recaptchaToken` field.
 
@@ -60,11 +60,11 @@ form submits an empty token — the backend accepts it only when its
 ### Protect a new form
 
 ```tsx
-import { useGoogleReCaptcha } from "react-google-recaptcha-v3";
+import { useRecaptchaToken } from "@/hooks/useRecaptchaToken";
 
-const { executeRecaptcha } = useGoogleReCaptcha();
+const getRecaptchaToken = useRecaptchaToken("my-action");
 // in onSubmit:
-const recaptchaToken = executeRecaptcha ? await executeRecaptcha("my-action") : "";
+const recaptchaToken = await getRecaptchaToken();
 await api.something(...args, recaptchaToken);
 ```
 
