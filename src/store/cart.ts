@@ -73,6 +73,22 @@ export const useCart = create<CartState>()(
   )
 );
 
+// Another tab, or a later page in this one, may have changed the saved cart. Without
+// this, the next change here would save this page's old copy over it.
+if (typeof window !== "undefined") {
+  window.addEventListener("storage", (e) => {
+    if (e.key === useCart.persist.getOptions().name) {
+      useCart.persist.rehydrate();
+    }
+  });
+  // A page restored by the Back button missed the changes made while it was away.
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) {
+      useCart.persist.rehydrate();
+    }
+  });
+}
+
 // Selectors, not store methods: a method reads the saved cart during hydration,
 // when React expects the empty one the server rendered.
 export const cartCount = ({ items }: Pick<CartState, "items">): number =>
