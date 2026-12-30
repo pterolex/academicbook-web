@@ -1,10 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { internalHeaders } from "@/lib/internal-headers";
-
-const API =
-  process.env.API_URL_SERVER ??
-  process.env.NEXT_PUBLIC_API_URL ??
-  "http://localhost:3001";
+import { api } from "@/lib/api";
 
 // Old Drupal taxonomy prefixes (decoded Cyrillic) that map to a category.
 const TOPIC_PREFIXES = ["/тема/", "/topic/"];
@@ -27,12 +22,6 @@ const INFO_PAGES = new Map([
 const TRAILING_SLASHES = /\/+$/;
 const CYRILLIC = /[Ѐ-ӿ]/;
 
-interface Category {
-  nameRu: string | null;
-  nameUa: string;
-  slug: string;
-}
-
 // Drupal dropped apostrophes from its URLs: "комп'ютерна" became "компютерна".
 const norm = (s: string) =>
   s
@@ -41,34 +30,16 @@ const norm = (s: string) =>
     .replace(/['’ʼ`]/g, "")
     .replace(/[_-]+/g, " ");
 
-// Both lookups return null only when the API answered and found nothing. They
-// throw when it is unavailable, so an outage is never mistaken for a missing page.
+// Returns null only when the API answered and found nothing. Throws when it is
+// unavailable, so an outage is never mistaken for a missing page. Next.js does not
+// cache requests made in a proxy, so every lookup reaches the API.
 async function findSlug(term: string): Promise<string | null> {
-  const res = await fetch(`${API}/categories`, {
-    headers: internalHeaders(),
-    next: { revalidate: 3600 },
-  });
-  if (!res.ok) {
-    throw new Error(`API ${res.status}`);
-  }
-  const cats: Category[] = await res.json();
+  const cats = await api.categories();
   const t = TOPIC_ALIASES.get(norm(term)) ?? norm(term);
   const hit = cats.find(
     (c) => norm(c.nameUa) === t || (c.nameRu && norm(c.nameRu) === t)
   );
   return hit?.slug ?? null;
-}
-
-async function resolveBook(slug: string): Promise<string | null> {
-  const res = await fetch(
-    `${API}/books/resolve-legacy?slug=${encodeURIComponent(slug)}`,
-    { headers: internalHeaders(), next: { revalidate: 3600 } }
-  );
-  if (!res.ok) {
-    throw new Error(`API ${res.status}`);
-  }
-  const data: { code: string | null } = await res.json();
-  return data.code;
 }
 
 // Redirects a legacy URL to its new page. With no equivalent page the request
@@ -127,7 +98,7 @@ export function proxy(req: NextRequest): NextResponse | Promise<NextResponse> {
       if (infoPage) {
         return infoPage;
       }
-      const code = await resolveBook(seg);
+      const { code } = await api.resolveLegacyBook(seg);
       return code && `/book/${encodeURIComponent(code)}`;
     });
   }

@@ -62,6 +62,12 @@ export const api = {
   },
   bookByCode: (code: string) =>
     apiFetch<Book>(`/books/${encodeURIComponent(code)}`, [`book:${code}`]),
+  // The book an address from the old site led to, or a null code.
+  resolveLegacyBook: (slug: string) =>
+    apiFetch<{ code: string | null }>(
+      `/books/resolve-legacy?slug=${encodeURIComponent(slug)}`,
+      ["books"]
+    ),
   bookSitemap: () =>
     apiFetch<Array<{ code: string; updatedAt: string }>>("/books/sitemap", [
       "books",
