@@ -4,6 +4,7 @@ import { api } from "@/lib/api";
 import { SITE_URL } from "@/lib/env";
 import { toJsonLd } from "@/lib/json-ld";
 import { publicPageMetadata, SITE_NAME } from "@/lib/seo";
+import { EMAIL_HREF, PHONE_HREF, SHOP } from "@/lib/shop";
 import { withUncachedFallback } from "@/lib/uncached-fallback";
 
 export const metadata = publicPageMetadata({ path: "/" });
@@ -56,9 +57,8 @@ export default async function HomePage() {
           Нова пошта.
         </p>
         <p className="mt-2 text-[color:var(--ab-muted)] text-sm">
-          Зв’язок: <a href="tel:+380993862655">+38 (099) 386-26-55</a>,{" "}
-          <a href="mailto:akadem7@iptelecom.net.ua">akadem7@iptelecom.net.ua</a>
-          .
+          Зв’язок: <a href={PHONE_HREF}>{SHOP.phone}</a>,{" "}
+          <a href={EMAIL_HREF}>{SHOP.email}</a>.
         </p>
       </section>
 

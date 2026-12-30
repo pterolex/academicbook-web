@@ -1,6 +1,8 @@
+import { SHOP } from "@/lib/shop";
+
 export function Footer() {
   return (
-    <div id="footer-wrapper" className="ab-footer">
+    <div className="ab-footer" id="footer-wrapper">
       <div className="ab-section">
         <div className="ab-block-content">
           <p>
@@ -8,8 +10,8 @@ export function Footer() {
           </p>
           <p>
             <strong>
-              Книжковий магазин «Академкнига № 7» на Львівській площі, Київ,
-              вул. Стрітенська 17.
+              Книжковий магазин «Академкнига № 7» на Львівській площі, Київ,{" "}
+              {SHOP.street}.
             </strong>
           </p>
           <p>

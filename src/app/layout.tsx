@@ -3,6 +3,7 @@ import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { SITE_URL } from "@/lib/env";
 import { toJsonLd } from "@/lib/json-ld";
 import { absoluteUrl, SITE_DESCRIPTION, SITE_NAME } from "@/lib/seo";
+import { SHOP } from "@/lib/shop";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -27,27 +28,26 @@ const orgJsonLd = {
   description: SITE_DESCRIPTION,
   url: SITE_URL,
   logo: absoluteUrl("/logo.gif"),
-  telephone: "+380993862655",
-  email: "akadem7@iptelecom.net.ua",
+  telephone: SHOP.phoneE164,
+  email: SHOP.email,
   address: {
     "@type": "PostalAddress",
-    streetAddress: "вул. Стрітенська, 17",
+    streetAddress: SHOP.street,
     addressLocality: "Київ",
     addressCountry: "UA",
   },
-  // Keep in step with the hours on the contacts page.
   openingHoursSpecification: [
     {
       "@type": "OpeningHoursSpecification",
       dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-      opens: "10:00",
-      closes: "19:00",
+      opens: `${SHOP.weekdays.opens}:00`,
+      closes: `${SHOP.weekdays.closes}:00`,
     },
     {
       "@type": "OpeningHoursSpecification",
       dayOfWeek: "Saturday",
-      opens: "10:00",
-      closes: "16:00",
+      opens: `${SHOP.saturday.opens}:00`,
+      closes: `${SHOP.saturday.closes}:00`,
     },
   ],
 };

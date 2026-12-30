@@ -1,4 +1,5 @@
 import { publicPageMetadata } from "@/lib/seo";
+import { EMAIL_HREF, PHONE_HREF, SHOP } from "@/lib/shop";
 
 export const metadata = publicPageMetadata({
   title: "Контакти",
@@ -22,7 +23,7 @@ export default function ContactsPage() {
         <strong>Наша Адреса:</strong>
       </p>
       <p>
-        Вул. Стрітенська 17, м. Київ (Львівська площа)
+        {SHOP.street}, м. Київ (Львівська площа)
         <br />
         Вхід з боку вул. Велика Житомирська
       </p>
@@ -30,13 +31,13 @@ export default function ContactsPage() {
       <p>
         Телефон:{" "}
         <strong>
-          <a href="tel:+380993862655">+38 (099) 386-26-55</a>
+          <a href={PHONE_HREF}>{SHOP.phone}</a>
         </strong>
       </p>
       <p>
         E-mail:{" "}
         <strong>
-          <a href="mailto:akadem7@iptelecom.net.ua">akadem7@iptelecom.net.ua</a>
+          <a href={EMAIL_HREF}>{SHOP.email}</a>
         </strong>
       </p>
 
@@ -64,9 +65,9 @@ export default function ContactsPage() {
         <strong>Години роботи:</strong>
       </p>
       <p>
-        <strong>Пн-Пт:</strong> 10-19
+        <strong>Пн-Пт:</strong> {SHOP.weekdays.opens}-{SHOP.weekdays.closes}
         <br />
-        <strong>Субота:</strong> 10-16
+        <strong>Субота:</strong> {SHOP.saturday.opens}-{SHOP.saturday.closes}
         <br />
         <strong>Неділя:</strong> вихідний
       </p>

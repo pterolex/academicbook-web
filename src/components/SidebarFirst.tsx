@@ -1,5 +1,6 @@
 import { api } from "@/lib/api";
 import { groupCategories } from "@/lib/category";
+import { EMAIL_HREF, PHONE_HREF, SHOP } from "@/lib/shop";
 import { withUncachedFallback } from "@/lib/uncached-fallback";
 import { CategoryList } from "./CategoryList";
 
@@ -14,13 +15,13 @@ export async function SidebarFirst() {
             <h2>Контакти</h2>
             <div className="content">
               <p>
-                Телефон: <strong>+38(099) 3862655</strong>
+                Телефон:
+                <br />
+                <a href={PHONE_HREF}>{SHOP.phone}</a>
                 <br />
                 E-mail:
                 <br />
-                <a href="mailto:akadem7@iptelecom.net.ua">
-                  akadem7@iptelecom.net.ua
-                </a>
+                <a href={EMAIL_HREF}>{SHOP.email}</a>
               </p>
             </div>
           </div>
