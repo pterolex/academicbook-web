@@ -11,8 +11,8 @@ export function presetRange(days: number): DateRange {
   return { from: ymd(from), to: ymd(to) };
 }
 
-// Counts both the first and the last day.
+// For the range in the statistics, which ends in the last second of its last day.
 export function daysIn({ from, to }: DateRange): number {
   const ms = new Date(to).getTime() - new Date(from).getTime();
-  return Math.round(ms / DAY_MS) + 1;
+  return Math.round(ms / DAY_MS);
 }
