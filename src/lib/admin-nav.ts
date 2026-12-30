@@ -10,9 +10,9 @@ export const ADMIN_SECTIONS = [
 
 export type AdminSection = (typeof ADMIN_SECTIONS)[number];
 
-// "/admin" starts every admin path, so it is only the answer when no other
-// section fits.
-export function adminSectionFor(path: string): AdminSection {
-  const [home, ...others] = ADMIN_SECTIONS;
-  return others.find(({ href }) => path.startsWith(href)) ?? home;
-}
+// The URL fragment that opens a section on top of the storefront.
+export const overlayHash = (href: AdminSection["href"]): string =>
+  `#overlay=${href}`;
+
+export const overlaySection = (hash: string): AdminSection | null =>
+  ADMIN_SECTIONS.find(({ href }) => overlayHash(href) === hash) ?? null;

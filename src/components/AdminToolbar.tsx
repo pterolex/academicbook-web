@@ -2,11 +2,15 @@
 import Link from "next/link";
 import type { MouseEvent } from "react";
 import { useLogout } from "@/hooks/useLogout";
-import { ADMIN_SECTIONS, adminSectionFor } from "@/lib/admin-nav";
-import { useAdminOverlay } from "@/store/admin-overlay";
+import { useOverlaySection } from "@/hooks/useOverlaySection";
+import {
+  ADMIN_SECTIONS,
+  type AdminSection,
+  overlayHash,
+} from "@/lib/admin-nav";
 import { useAuth } from "@/store/auth";
 
-const SHORTCUTS: Array<{ href: string; label: string }> = [
+const SHORTCUTS: Array<{ href: AdminSection["href"]; label: string }> = [
   { href: "/admin/books", label: "+ Додати книгу" },
   { href: "/admin/orders", label: "Знайти замовлення" },
 ];
@@ -14,7 +18,7 @@ const SHORTCUTS: Array<{ href: string; label: string }> = [
 export function AdminToolbar() {
   const user = useAuth((s) => s.user);
   const logout = useLogout();
-  const overlayPath = useAdminOverlay((s) => s.path);
+  const active = useOverlaySection();
 
   if (user?.role !== "ADMIN") {
     return null;
@@ -22,23 +26,22 @@ export function AdminToolbar() {
 
   // Open in the Drupal-style overlay on a plain left click; let modified clicks
   // (new tab / window) and middle clicks fall through to the real href.
-  const openOverlay = (href: string) => (e: MouseEvent<HTMLAnchorElement>) => {
-    if (
-      e.defaultPrevented ||
-      e.button !== 0 ||
-      e.metaKey ||
-      e.ctrlKey ||
-      e.shiftKey ||
-      e.altKey
-    ) {
-      return;
-    }
-    e.preventDefault();
-    // Pushes a history entry so the browser Back button closes the overlay.
-    window.location.hash = `overlay=${href}`;
-  };
-
-  const active = overlayPath ? adminSectionFor(overlayPath) : null;
+  const openOverlay =
+    (href: AdminSection["href"]) => (e: MouseEvent<HTMLAnchorElement>) => {
+      if (
+        e.defaultPrevented ||
+        e.button !== 0 ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.shiftKey ||
+        e.altKey
+      ) {
+        return;
+      }
+      e.preventDefault();
+      // Pushes a history entry so the browser Back button closes the overlay.
+      window.location.hash = overlayHash(href);
+    };
 
   return (
     <div className="ab-toolbar" id="admin-toolbar">

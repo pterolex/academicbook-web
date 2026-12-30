@@ -1,13 +1,12 @@
 "use client";
 import dynamic from "next/dynamic";
-import { useCallback, useEffect } from "react";
+import { useEffect } from "react";
+import { closeOverlay, useOverlaySection } from "@/hooks/useOverlaySection";
 import {
   ADMIN_SECTIONS,
   type AdminSection,
-  adminSectionFor,
+  overlayHash,
 } from "@/lib/admin-nav";
-import { useAdminOverlay } from "@/store/admin-overlay";
-import { useAuth } from "@/store/auth";
 
 const loading = () => <div className="ab-overlay-loading">Завантаження…</div>;
 
@@ -46,61 +45,23 @@ const SCREENS: Record<AdminSection["href"], React.ComponentType> = {
   "/admin/import": ImportScreen,
 };
 
-const OVERLAY_HASH = /^#overlay=(\/admin[^&]*)/;
-
-function hashFor(href: string): string {
-  return `overlay=${href}`;
-}
-
 // Drupal-7 overlay: clicking an admin link in the toolbar renders the admin
 // section in a dimmed, centred panel on top of the storefront instead of
 // navigating away. Esc / scrim / × close it; the URL fragment
 // (#overlay=/admin/...) keeps it bookmarkable and back-button friendly.
 export function AdminOverlay() {
-  const requested = useAdminOverlay((s) => s.path);
-  const isAdmin = useAuth((s) => s.user?.role === "ADMIN");
-  // The fragment is only a link, which anyone can open.
-  const path = isAdmin ? requested : null;
-  const open = useAdminOverlay((s) => s.open);
-  const close = useAdminOverlay((s) => s.close);
-
-  // Restore from the URL fragment on mount + react to back/forward.
-  useEffect(() => {
-    const sync = () => {
-      const match = window.location.hash.match(OVERLAY_HASH);
-      if (match) {
-        open(decodeURIComponent(match[1]));
-      } else {
-        close();
-      }
-    };
-    sync();
-    window.addEventListener("hashchange", sync);
-    return () => window.removeEventListener("hashchange", sync);
-  }, [open, close]);
-
-  const dismiss = useCallback(() => {
-    if (window.location.hash.startsWith("#overlay=")) {
-      // Drop the fragment without adding a history entry.
-      history.replaceState(
-        null,
-        "",
-        window.location.pathname + window.location.search
-      );
-    }
-    close();
-  }, [close]);
+  const section = useOverlaySection();
 
   // Lock body scroll + Esc-to-close while open.
   useEffect(() => {
-    if (!path) {
+    if (!section) {
       return;
     }
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        dismiss();
+        closeOverlay();
       }
     };
     window.addEventListener("keydown", onKey);
@@ -108,36 +69,35 @@ export function AdminOverlay() {
       document.body.style.overflow = prev;
       window.removeEventListener("keydown", onKey);
     };
-  }, [path, dismiss]);
+  }, [section]);
 
-  if (!path) {
+  if (!section) {
     return null;
   }
 
-  const active = adminSectionFor(path);
-  const Screen = SCREENS[active.href];
+  const Screen = SCREENS[section.href];
 
   return (
     <div className="ab-overlay-backdrop">
       <button
         aria-label="Закрити"
         className="ab-overlay-scrim"
-        onClick={dismiss}
+        onClick={closeOverlay}
         tabIndex={-1}
         type="button"
       />
       <div
-        aria-label={active.label}
+        aria-label={section.label}
         aria-modal="true"
         className="ab-overlay-panel"
         role="dialog"
       >
         <div className="ab-overlay-titlebar">
-          <span className="ab-overlay-title">{active.label}</span>
+          <span className="ab-overlay-title">{section.label}</span>
           <button
             aria-label="Закрити"
             className="ab-overlay-close"
-            onClick={dismiss}
+            onClick={closeOverlay}
             title="Закрити (Esc)"
             type="button"
           >
@@ -147,8 +107,8 @@ export function AdminOverlay() {
         <nav className="ab-overlay-tabs">
           {ADMIN_SECTIONS.map((s) => (
             <a
-              className={s === active ? "ab-overlay-tab-active" : undefined}
-              href={`#${hashFor(s.href)}`}
+              className={s === section ? "ab-overlay-tab-active" : undefined}
+              href={overlayHash(s.href)}
               key={s.href}
             >
               {s.label}
