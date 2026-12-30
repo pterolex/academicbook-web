@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { bookPath } from "@/lib/book";
 import { type CartItem, useCart } from "@/store/cart";
 
 export function CartRow({ item }: { item: CartItem }) {
@@ -9,9 +10,7 @@ export function CartRow({ item }: { item: CartItem }) {
   return (
     <tr className="border-t" style={{ borderColor: "var(--ab-border)" }}>
       <td className="p-2">
-        <Link href={`/book/${encodeURIComponent(item.code)}`}>
-          {item.titleUa}
-        </Link>
+        <Link href={bookPath(item)}>{item.titleUa}</Link>
       </td>
       <td className="p-2">
         <input

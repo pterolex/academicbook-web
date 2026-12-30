@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { bookPath } from "@/lib/book";
 import { useCart } from "@/store/cart";
 
 export function SidebarCart() {
@@ -8,7 +9,7 @@ export function SidebarCart() {
   const remove = useCart((s) => s.remove);
 
   return (
-    <div id="block-block-cart" className="block block-block clearfix">
+    <div className="block-block clearfix block" id="block-block-cart">
       <h2>Кошик</h2>
       <div className="content">
         {items.length === 0 ? (
@@ -17,10 +18,10 @@ export function SidebarCart() {
           <>
             <ul className="menu">
               {items.map((it) => (
-                <li key={it.code} className="leaf">
-                  <Link href={`/book/${it.code}`} title={it.titleUa}>
+                <li className="leaf" key={it.code}>
+                  <Link href={bookPath(it)} title={it.titleUa}>
                     {it.titleUa.length > 40
-                      ? it.titleUa.slice(0, 40) + "…"
+                      ? `${it.titleUa.slice(0, 40)}…`
                       : it.titleUa}
                   </Link>
                   <div
@@ -34,15 +35,15 @@ export function SidebarCart() {
                       {it.qty} × {Number(it.price).toFixed(2)} грн
                     </span>
                     <button
-                      type="button"
-                      onClick={() => remove(it.code)}
                       className="underline"
+                      onClick={() => remove(it.code)}
                       style={{
                         background: "transparent",
                         border: 0,
                         cursor: "pointer",
                         color: "#985901",
                       }}
+                      type="button"
                     >
                       ×
                     </button>

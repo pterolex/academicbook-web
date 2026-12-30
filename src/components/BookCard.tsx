@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Book } from "@/lib/api";
-import { titleWithoutAuthor } from "@/lib/book";
+import { bookPath, titleWithoutAuthor } from "@/lib/book";
 import { AddToCartButton } from "./AddToCartButton";
 
 export function BookCard({ book }: { book: Book }) {
@@ -11,7 +11,7 @@ export function BookCard({ book }: { book: Book }) {
       {/* The link covers the whole card; the button sits above it. */}
       <Link
         className="font-semibold text-base leading-snug after:absolute after:inset-0"
-        href={`/book/${encodeURIComponent(book.code)}`}
+        href={bookPath(book)}
       >
         {titleWithoutAuthor(book)}
       </Link>

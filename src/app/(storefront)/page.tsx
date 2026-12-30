@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { BookGrid } from "@/components/BookGrid";
+import { JsonLd } from "@/components/JsonLd";
 import { api } from "@/lib/api";
 import { SITE_URL } from "@/lib/env";
-import { toJsonLd } from "@/lib/json-ld";
 import { publicPageMetadata, SITE_NAME } from "@/lib/seo";
 import { EMAIL_HREF, PHONE_HREF, SHOP } from "@/lib/shop";
 import { withUncachedFallback } from "@/lib/uncached-fallback";
@@ -27,11 +27,7 @@ export default async function HomePage() {
 
   return (
     <div className="space-y-6">
-      <script
-        // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD, escaped by toJsonLd
-        dangerouslySetInnerHTML={{ __html: toJsonLd(websiteJsonLd) }}
-        type="application/ld+json"
-      />
+      <JsonLd data={websiteJsonLd} />
       <section
         className="rounded-sm border p-4"
         style={{

@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
+import { JsonLd } from "@/components/JsonLd";
 import { SITE_URL } from "@/lib/env";
-import { toJsonLd } from "@/lib/json-ld";
 import { absoluteUrl, SITE_DESCRIPTION, SITE_NAME } from "@/lib/seo";
 import { SHOP } from "@/lib/shop";
 import "./globals.css";
@@ -60,11 +60,7 @@ export default function RootLayout({
   return (
     <html lang="uk">
       <body>
-        <script
-          // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD, escaped by toJsonLd
-          dangerouslySetInnerHTML={{ __html: toJsonLd(orgJsonLd) }}
-          type="application/ld+json"
-        />
+        <JsonLd data={orgJsonLd} />
         {children}
         <GoogleAnalytics />
       </body>

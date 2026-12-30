@@ -1,10 +1,5 @@
 import Link from "next/link";
-
-export interface Crumb {
-  // Left out for a step that has no page of its own.
-  href?: string;
-  label: string;
-}
+import type { Crumb } from "@/lib/breadcrumb";
 
 // The last crumb is the current page.
 export function BreadcrumbTrail({ crumbs }: { crumbs: Crumb[] }) {

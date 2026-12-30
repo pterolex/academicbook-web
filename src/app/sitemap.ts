@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { api } from "@/lib/api";
+import { bookPath } from "@/lib/book";
 import { SITE_URL } from "@/lib/env";
 
 // Generate at request time so API failures do not publish a partial sitemap
@@ -24,7 +25,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const list = await api.bookSitemap();
   const books: MetadataRoute.Sitemap = list.map((b) => ({
-    url: `${SITE_URL}/book/${encodeURIComponent(b.code)}`,
+    url: `${SITE_URL}${bookPath(b)}`,
     lastModified: b.updatedAt,
   }));
 
