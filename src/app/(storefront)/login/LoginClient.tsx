@@ -2,12 +2,11 @@
 import { Form, Formik } from "formik";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useGoogleReCaptcha } from "react-google-recaptcha-v3";
 import { object, string } from "yup";
+import { ErrorNotice } from "@/components/ErrorNotice";
 import { FormField } from "@/components/FormField";
-import { useApi } from "@/hooks/useApi";
-import { errorMessage } from "@/lib/error-message";
-import { useAuth } from "@/store/auth";
+import { useLogin } from "@/hooks/useLogin";
+import { submitWithStatus } from "@/lib/submit-with-status";
 
 const Schema = object({
   email: string().email("Невірний e-mail").required("Обов'язково"),
@@ -20,40 +19,22 @@ interface Values {
 }
 
 export function LoginClient() {
-  const setAuth = useAuth((s) => s.set);
-  const api = useApi();
+  const login = useLogin();
   const router = useRouter();
-  const { executeRecaptcha } = useGoogleReCaptcha();
 
   return (
     <Formik<Values>
       initialValues={{ email: "", password: "" }}
-      onSubmit={async (values, helpers) => {
-        helpers.setStatus(null);
-        try {
-          const recaptchaToken = executeRecaptcha
-            ? await executeRecaptcha("login")
-            : "";
-          const { accessToken, user } = await api.auth.login({
-            ...values,
-            recaptchaToken,
-          });
-          setAuth({ accessToken, user });
-          router.push("/account");
-        } catch (e) {
-          helpers.setStatus(errorMessage(e));
-        }
-      }}
+      onSubmit={submitWithStatus(async (values) => {
+        await login(values);
+        router.push("/account");
+      })}
       validationSchema={Schema}
     >
       {({ isSubmitting, status }) => (
         <Form className="max-w-md space-y-3">
           <h1 className="text-xl">Вхід</h1>
-          {status && (
-            <div role="alert" style={{ color: "#c0392b" }}>
-              {status}
-            </div>
-          )}
+          {status && <ErrorNotice message={status} />}
           <FormField
             autoComplete="email"
             label="E-mail"

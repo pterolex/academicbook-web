@@ -3,12 +3,13 @@
 import { Field, Form, Formik } from "formik";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useGoogleReCaptcha } from "react-google-recaptcha-v3";
 import { boolean, object, string } from "yup";
+import { ErrorNotice } from "@/components/ErrorNotice";
 import { FocusFirstError } from "@/components/FocusFirstError";
 import { FormField } from "@/components/FormField";
-import { useApi } from "@/hooks/useApi";
-import { errorMessage } from "@/lib/error-message";
+import { type OrderDetails, usePlaceOrder } from "@/hooks/usePlaceOrder";
+import type { DeliveryType } from "@/lib/ApiClient";
+import { submitWithStatus } from "@/lib/submit-with-status";
 import { useAuth } from "@/store/auth";
 import { useCart } from "@/store/cart";
 import {
@@ -17,8 +18,6 @@ import {
   novaPoshtaInitial,
   novaPoshtaSchema,
 } from "./NovaPoshtaFields";
-
-type DeliveryType = "pickup" | "novaposhta";
 
 interface Values extends NovaPoshtaValues {
   createAccount: boolean;
@@ -61,14 +60,33 @@ const Schema = object({
   ),
 });
 
+// Leaves out the fields that do not apply to the chosen options.
+function toOrderDetails(values: Values, signedIn: boolean): OrderDetails {
+  return {
+    name: values.name,
+    surname: values.surname,
+    fatherName: values.fatherName || undefined,
+    email: values.email,
+    phone: values.phone,
+    deliveryType: values.deliveryType,
+    ...(values.deliveryType === "novaposhta" && {
+      city: values.city,
+      cityRef: values.cityRef || undefined,
+      warehouse: values.warehouse,
+      warehouseRef: values.warehouseRef || undefined,
+    }),
+    notes: values.notes || undefined,
+    createAccountPassword:
+      !signedIn && values.createAccount ? values.password : undefined,
+  };
+}
+
 export function CheckoutClient() {
   const items = useCart((s) => s.items);
   const subtotal = useCart((s) => s.subtotal());
-  const clear = useCart((s) => s.clear);
   const user = useAuth((s) => s.user);
-  const api = useApi();
+  const placeOrder = usePlaceOrder();
   const router = useRouter();
-  const { executeRecaptcha } = useGoogleReCaptcha();
 
   if (items.length === 0) {
     return (
@@ -95,37 +113,10 @@ export function CheckoutClient() {
   return (
     <Formik<Values>
       initialValues={initial}
-      onSubmit={async (values, helpers) => {
-        helpers.setStatus(null);
-        try {
-          const recaptchaToken = executeRecaptcha
-            ? await executeRecaptcha("checkout")
-            : "";
-          const order = await api.orders.create({
-            name: values.name,
-            surname: values.surname,
-            fatherName: values.fatherName || undefined,
-            email: values.email,
-            phone: values.phone,
-            deliveryType: values.deliveryType,
-            ...(values.deliveryType === "novaposhta" && {
-              city: values.city,
-              cityRef: values.cityRef || undefined,
-              warehouse: values.warehouse,
-              warehouseRef: values.warehouseRef || undefined,
-            }),
-            notes: values.notes || undefined,
-            createAccountPassword:
-              !user && values.createAccount ? values.password : undefined,
-            items: items.map((i) => ({ code: i.code, qty: i.qty })),
-            recaptchaToken,
-          });
-          clear();
-          router.push(`/checkout/success?code=${order.code}`);
-        } catch (e) {
-          helpers.setStatus(errorMessage(e));
-        }
-      }}
+      onSubmit={submitWithStatus(async (values) => {
+        const code = await placeOrder(toOrderDetails(values, user !== null));
+        router.push(`/checkout/success?code=${code}`);
+      })}
       validationSchema={Schema}
     >
       {({ isSubmitting, status, values }) => (
@@ -248,15 +239,7 @@ export function CheckoutClient() {
             </div>
           </div>
 
-          {status && (
-            <div
-              className="border p-2 text-sm"
-              role="alert"
-              style={{ borderColor: "#c0392b", color: "#c0392b" }}
-            >
-              {status}
-            </div>
-          )}
+          {status && <ErrorNotice message={status} />}
           <button
             className="ab-btn-primary"
             disabled={isSubmitting}

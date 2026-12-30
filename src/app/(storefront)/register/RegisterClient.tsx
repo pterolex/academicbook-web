@@ -2,12 +2,11 @@
 import { Form, Formik } from "formik";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useGoogleReCaptcha } from "react-google-recaptcha-v3";
 import { object, string } from "yup";
+import { ErrorNotice } from "@/components/ErrorNotice";
 import { FormField } from "@/components/FormField";
-import { useApi } from "@/hooks/useApi";
-import { errorMessage } from "@/lib/error-message";
-import { useAuth } from "@/store/auth";
+import { useRegister } from "@/hooks/useRegister";
+import { submitWithStatus } from "@/lib/submit-with-status";
 
 const Schema = object({
   name: string().max(120),
@@ -28,10 +27,8 @@ interface Values {
 }
 
 export function RegisterClient() {
-  const setAuth = useAuth((s) => s.set);
-  const api = useApi();
+  const register = useRegister();
   const router = useRouter();
-  const { executeRecaptcha } = useGoogleReCaptcha();
 
   return (
     <Formik<Values>
@@ -43,32 +40,16 @@ export function RegisterClient() {
         phone: "",
         password: "",
       }}
-      onSubmit={async (values, helpers) => {
-        helpers.setStatus(null);
-        try {
-          const recaptchaToken = executeRecaptcha
-            ? await executeRecaptcha("register")
-            : "";
-          const { accessToken, user } = await api.auth.register({
-            ...values,
-            recaptchaToken,
-          });
-          setAuth({ accessToken, user });
-          router.push("/account");
-        } catch (e) {
-          helpers.setStatus(errorMessage(e));
-        }
-      }}
+      onSubmit={submitWithStatus(async (values) => {
+        await register(values);
+        router.push("/account");
+      })}
       validationSchema={Schema}
     >
       {({ isSubmitting, status }) => (
         <Form className="max-w-md space-y-3">
           <h1 className="text-xl">Реєстрація</h1>
-          {status && (
-            <div role="alert" style={{ color: "#c0392b" }}>
-              {status}
-            </div>
-          )}
+          {status && <ErrorNotice message={status} />}
           <FormField
             autoComplete="family-name"
             label="Прізвище"
