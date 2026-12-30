@@ -76,29 +76,31 @@ export function BooksScreen() {
           ))}
         </tbody>
       </table>
-      <div className="flex items-center gap-3 text-sm">
-        <button
-          className="border px-3 py-1 disabled:opacity-40"
-          disabled={page <= 1}
-          onClick={() => goToPage(page - 1)}
-          style={{ borderColor: "var(--ab-border)" }}
-          type="button"
-        >
-          ← Назад
-        </button>
-        <span>
-          Сторінка {page} з {pageCount} ({total})
-        </span>
-        <button
-          className="border px-3 py-1 disabled:opacity-40"
-          disabled={page >= pageCount}
-          onClick={() => goToPage(page + 1)}
-          style={{ borderColor: "var(--ab-border)" }}
-          type="button"
-        >
-          Вперед →
-        </button>
-      </div>
+      {!error && (
+        <div className="flex items-center gap-3 text-sm">
+          <button
+            className="border px-3 py-1 disabled:opacity-40"
+            disabled={page <= 1}
+            onClick={() => goToPage(page - 1)}
+            style={{ borderColor: "var(--ab-border)" }}
+            type="button"
+          >
+            ← Назад
+          </button>
+          <span>
+            Сторінка {page} з {pageCount} ({total})
+          </span>
+          <button
+            className="border px-3 py-1 disabled:opacity-40"
+            disabled={page >= pageCount}
+            onClick={() => goToPage(page + 1)}
+            style={{ borderColor: "var(--ab-border)" }}
+            type="button"
+          >
+            Вперед →
+          </button>
+        </div>
+      )}
     </div>
   );
 }

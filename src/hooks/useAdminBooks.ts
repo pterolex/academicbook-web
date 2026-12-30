@@ -9,7 +9,7 @@ export function useAdminBooks() {
   const [q, setQ] = useState("");
   const [query, setQuery] = useState({ q: "", page: 1 });
 
-  const { data, ...state } = useApiData(
+  const { data, outdated, ...state } = useApiData(
     useCallback(
       () => api.admin.books(query.q || undefined, query.page),
       [api, query]
@@ -21,8 +21,9 @@ export function useAdminBooks() {
     setQ,
     search: () => setQuery({ q, page: 1 }),
     goToPage: (page: number) => setQuery((prev) => ({ ...prev, page })),
-    rows: data?.items ?? [],
-    page: data?.page ?? 1,
+    // Books found by the previous search would look like answers to this one.
+    rows: data && !outdated ? data.items : [],
+    page: query.page,
     pageCount: data ? Math.max(Math.ceil(data.total / data.pageSize), 1) : 1,
     total: data?.total ?? 0,
     ...state,

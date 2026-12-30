@@ -7,13 +7,18 @@ export interface ApiData<T> {
   data: T | null;
   error: string | null;
   loading: boolean;
+  // The data answers an earlier `load`, such as the previous search.
+  outdated: boolean;
   reload: () => Promise<void>;
 }
 
 // Loads data on mount and again whenever `load` changes, so wrap `load` in
 // useCallback. If requests overlap, only the answer to the latest one is used.
 export function useApiData<T>(load: () => Promise<T>): ApiData<T> {
-  const [data, setData] = useState<T | null>(null);
+  const [result, setResult] = useState<{
+    data: T;
+    load: () => Promise<T>;
+  } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const latest = useRef(0);
@@ -26,9 +31,9 @@ export function useApiData<T>(load: () => Promise<T>): ApiData<T> {
     setLoading(true);
     setError(null);
     try {
-      const result = await load();
+      const data = await load();
       if (isLatest()) {
-        setData(result);
+        setResult({ data, load });
       }
     } catch (e) {
       if (isLatest()) {
@@ -44,5 +49,13 @@ export function useApiData<T>(load: () => Promise<T>): ApiData<T> {
     reload();
   }, [reload]);
 
-  return { data, error, loading, reload };
+  const outdated = result !== null && result.load !== load;
+  return {
+    data: result ? result.data : null,
+    error,
+    // Right after `load` changes, the request for it has not started yet.
+    loading: loading || (outdated && !error),
+    outdated,
+    reload,
+  };
 }
