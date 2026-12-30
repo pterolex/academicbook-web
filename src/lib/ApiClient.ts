@@ -96,6 +96,9 @@ export interface AdminOrder {
   warehouseRef: string | null;
 }
 
+// How many orders the API returns on one page of the admin list.
+export const ADMIN_ORDERS_PAGE_SIZE = 200;
+
 export interface AdminBook {
   author: string | null;
   category?: { nameUa: string };
@@ -333,7 +336,8 @@ export class ApiClient {
       this.request<Stats>(
         `/admin/stats?${qs({ from: range.from, to: range.to })}`
       ),
-    orders: () => this.request<AdminOrder[]>("/admin/orders"),
+    orders: (page: number) =>
+      this.request<AdminOrder[]>(`/admin/orders?${qs({ page })}`),
     setOrderStatus: (id: string, status: OrderStatus) =>
       this.request<void>(`/admin/orders/${id}/status`, {
         method: "PATCH",

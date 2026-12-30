@@ -7,8 +7,19 @@ import { useAdminOrders } from "@/hooks/useAdminOrders";
 import type { AdminOrder } from "@/lib/ApiClient";
 
 export function OrdersScreen() {
-  const { rows, loading, error, reload, busy, failed, setStatus, deleteOrder } =
-    useAdminOrders();
+  const {
+    rows,
+    page,
+    goToPage,
+    hasOlder,
+    loading,
+    error,
+    reload,
+    busy,
+    failed,
+    setStatus,
+    deleteOrder,
+  } = useAdminOrders();
   const [pendingDelete, setPendingDelete] = useState<AdminOrder | null>(null);
 
   const confirmDelete = async () => {
@@ -57,6 +68,29 @@ export function OrdersScreen() {
           ))}
         </tbody>
       </table>
+      {(page > 1 || hasOlder) && (
+        <div className="flex items-center gap-3 text-sm">
+          <button
+            className="border px-3 py-1 disabled:opacity-40"
+            disabled={page <= 1}
+            onClick={() => goToPage(page - 1)}
+            style={{ borderColor: "var(--ab-border)" }}
+            type="button"
+          >
+            ← Новіші
+          </button>
+          <span>Сторінка {page}</span>
+          <button
+            className="border px-3 py-1 disabled:opacity-40"
+            disabled={!hasOlder}
+            onClick={() => goToPage(page + 1)}
+            style={{ borderColor: "var(--ab-border)" }}
+            type="button"
+          >
+            Старіші →
+          </button>
+        </div>
+      )}
 
       <ConfirmModal
         busy={pendingDelete ? busy === pendingDelete.id : false}

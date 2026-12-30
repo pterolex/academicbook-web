@@ -20,7 +20,7 @@ export interface CheckoutValues extends NovaPoshtaValues {
 }
 
 // The same rules as in the API: 10 to 15 digits with common separators.
-const PHONE = /^\s*\+?(?:[\s()-]*\d){10,15}\s*$/;
+const PHONE = /^(?:\s*\+)?(?:[\s()-]*\d){10,15}\s*$/;
 
 const nameSchema = string()
   .trim()
