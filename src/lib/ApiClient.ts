@@ -1,11 +1,19 @@
 import { ApiError, ConnectionError } from "@/lib/api-error";
-import type { SessionUser } from "@/store/auth";
 
 // Client-side API layer for mutations, auth, and admin queries.
 // SSR catalog reads (books/categories) stay in `lib/api.ts` because they use
 // Next.js fetch tags / ISR; this class owns everything that runs in the browser
 // with a bearer token. Dependencies (base URL, token) are injected via the
 // constructor so the same class works in tests with a mock config.
+
+export interface SessionUser {
+  email: string;
+  fatherName: string | null;
+  id: string;
+  name: string | null;
+  role: "CUSTOMER" | "ADMIN";
+  surname: string | null;
+}
 
 export interface AuthResult {
   accessToken: string;
@@ -296,10 +304,6 @@ export class ApiClient {
       this.request<AuthResult>("/auth/register", {
         method: "POST",
         json: input,
-      }),
-    refresh: () =>
-      this.request<{ accessToken: string }>("/auth/refresh", {
-        method: "POST",
       }),
     logout: () => this.request<void>("/auth/logout", { method: "POST" }),
   };

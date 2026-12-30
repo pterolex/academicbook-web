@@ -1,7 +1,8 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { type SessionUser, useAuth } from "@/store/auth";
+import type { SessionUser } from "@/lib/ApiClient";
+import { useAuth } from "@/store/auth";
 
 // Client-side route guard. Redirects to /login when signed out, and to "/" when
 // a required role is missing. Returns the user (or null while redirecting) so

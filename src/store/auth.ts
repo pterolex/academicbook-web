@@ -1,22 +1,14 @@
 "use client";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-
-export interface SessionUser {
-  id: string;
-  email: string;
-  name: string | null;
-  surname: string | null;
-  fatherName: string | null;
-  role: "CUSTOMER" | "ADMIN";
-}
+import type { SessionUser } from "@/lib/ApiClient";
 
 interface AuthState {
   accessToken: string | null;
-  user: SessionUser | null;
+  clear: () => void;
   set: (data: { accessToken: string; user: SessionUser }) => void;
   setToken: (accessToken: string) => void;
-  clear: () => void;
+  user: SessionUser | null;
 }
 
 export const useAuth = create<AuthState>()(
@@ -28,6 +20,6 @@ export const useAuth = create<AuthState>()(
       setToken: (accessToken) => set({ accessToken }),
       clear: () => set({ accessToken: null, user: null }),
     }),
-    { name: "ab-auth" },
-  ),
+    { name: "ab-auth" }
+  )
 );

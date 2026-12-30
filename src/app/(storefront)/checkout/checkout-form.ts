@@ -1,7 +1,6 @@
 import { boolean, object, string } from "yup";
 import type { OrderDetails } from "@/hooks/usePlaceOrder";
-import type { DeliveryType } from "@/lib/ApiClient";
-import type { SessionUser } from "@/store/auth";
+import type { DeliveryType, SessionUser } from "@/lib/ApiClient";
 import {
   type NovaPoshtaValues,
   novaPoshtaInitial,
