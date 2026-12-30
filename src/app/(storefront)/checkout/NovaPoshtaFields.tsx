@@ -1,46 +1,11 @@
 "use client";
 import { useFormikContext } from "formik";
-import { string } from "yup";
 import { SuggestField } from "@/components/SuggestField";
-import { useApi } from "@/hooks/useApi";
-
-export interface NovaPoshtaValues {
-  city: string;
-  // Nova Poshta's IDs; empty until an option is picked from the list.
-  cityRef: string;
-  // The last search failed, so typed text is accepted without picking.
-  searchDown: boolean;
-  warehouse: string;
-  warehouseRef: string;
-}
-
-export const novaPoshtaInitial: NovaPoshtaValues = {
-  city: "",
-  cityRef: "",
-  warehouse: "",
-  warehouseRef: "",
-  searchDown: false,
-};
-
-const pickedFromList = (refName: "cityRef" | "warehouseRef") =>
-  string().when("deliveryType", ([deliveryType], s) =>
-    deliveryType === "novaposhta"
-      ? s
-          .trim()
-          .required("Обов'язково")
-          .test("picked", "Виберіть зі списку", (_text, { parent }) =>
-            Boolean(parent.searchDown || parent[refName])
-          )
-      : s
-  );
-
-export const novaPoshtaSchema = {
-  city: pickedFromList("cityRef"),
-  warehouse: pickedFromList("warehouseRef"),
-};
+import { useNovaPoshta } from "@/hooks/useNovaPoshta";
+import type { NovaPoshtaValues } from "./nova-poshta-form";
 
 export function NovaPoshtaFields() {
-  const api = useApi();
+  const { searchCities, searchWarehouses } = useNovaPoshta();
   const { values, setValues } = useFormikContext<NovaPoshtaValues>();
   const { cityRef, searchDown, warehouseRef } = values;
 
@@ -74,7 +39,7 @@ export function NovaPoshtaFields() {
         onType={(text) => setCity(text, "")}
         picked={Boolean(cityRef)}
         placeholder="Почніть вводити назву"
-        search={api.novaPoshta.cities}
+        search={searchCities}
       />
       <SuggestField
         disabled={!(cityRef || searchDown)}
@@ -90,9 +55,7 @@ export function NovaPoshtaFields() {
         placeholder={
           cityRef || searchDown ? "Номер або вулиця" : "Спочатку виберіть місто"
         }
-        search={
-          cityRef ? (query) => api.novaPoshta.warehouses(cityRef, query) : null
-        }
+        search={cityRef ? (query) => searchWarehouses(cityRef, query) : null}
       />
       <p className="text-[color:var(--ab-muted)] text-xs">
         Доставка оплачується за тарифами Нової пошти.

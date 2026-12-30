@@ -5,7 +5,7 @@ import {
   type NovaPoshtaValues,
   novaPoshtaInitial,
   novaPoshtaSchema,
-} from "./NovaPoshtaFields";
+} from "./nova-poshta-form";
 
 export interface CheckoutValues extends NovaPoshtaValues {
   createAccount: boolean;
