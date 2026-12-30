@@ -2,11 +2,10 @@
 
 import Link from "next/link";
 import { useCart } from "@/store/cart";
+import { CartRow } from "./CartRow";
 
 export function CartClient() {
   const items = useCart((s) => s.items);
-  const setQty = useCart((s) => s.setQty);
-  const remove = useCart((s) => s.remove);
   const subtotal = useCart((s) => s.subtotal());
 
   if (items.length === 0) {
@@ -37,46 +36,8 @@ export function CartClient() {
             </tr>
           </thead>
           <tbody>
-            {items.map((i) => (
-              <tr
-                className="border-t"
-                key={i.code}
-                style={{ borderColor: "var(--ab-border)" }}
-              >
-                <td className="p-2">
-                  <Link href={`/book/${encodeURIComponent(i.code)}`}>
-                    {i.titleUa}
-                  </Link>
-                </td>
-                <td className="p-2">
-                  <input
-                    className="w-16 border px-2 py-1"
-                    min={1}
-                    onChange={(e) =>
-                      setQty(i.code, Number.parseInt(e.target.value, 10) || 1)
-                    }
-                    style={{ borderColor: "var(--ab-border)" }}
-                    type="number"
-                    value={i.qty}
-                  />
-                </td>
-                <td className="hidden p-2 text-right sm:table-cell">
-                  {i.price.toFixed(2)} ₴
-                </td>
-                <td className="p-2 text-right">
-                  {(i.price * i.qty).toFixed(2)} ₴
-                </td>
-                <td className="p-2 text-right">
-                  <button
-                    aria-label={`Видалити «${i.titleUa}»`}
-                    className="min-h-11 min-w-8"
-                    onClick={() => remove(i.code)}
-                    type="button"
-                  >
-                    ✕
-                  </button>
-                </td>
-              </tr>
+            {items.map((item) => (
+              <CartRow item={item} key={item.code} />
             ))}
           </tbody>
           <tfoot>

@@ -1,94 +1,32 @@
 "use client";
 
-import { Field, Form, Formik } from "formik";
+import { Form, Formik } from "formik";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { boolean, object, string } from "yup";
 import { ErrorNotice } from "@/components/ErrorNotice";
 import { FocusFirstError } from "@/components/FocusFirstError";
 import { FormField } from "@/components/FormField";
-import { type OrderDetails, usePlaceOrder } from "@/hooks/usePlaceOrder";
-import type { DeliveryType } from "@/lib/ApiClient";
+import { usePlaceOrder } from "@/hooks/usePlaceOrder";
 import { submitWithStatus } from "@/lib/submit-with-status";
 import { useAuth } from "@/store/auth";
 import { useCart } from "@/store/cart";
+import { CreateAccountFields } from "./CreateAccountFields";
 import {
-  NovaPoshtaFields,
-  type NovaPoshtaValues,
-  novaPoshtaInitial,
-  novaPoshtaSchema,
-} from "./NovaPoshtaFields";
-
-interface Values extends NovaPoshtaValues {
-  createAccount: boolean;
-  deliveryType: DeliveryType;
-  email: string;
-  fatherName: string;
-  name: string;
-  notes: string;
-  password: string;
-  phone: string;
-  surname: string;
-}
-
-// The same rules as in the API: 10 to 15 digits with common separators.
-const PHONE = /^\s*\+?(?:[\s()-]*\d){10,15}\s*$/;
-
-const nameSchema = string()
-  .trim()
-  .min(2, "Мін. 2 літери")
-  .required("Обов'язково");
-
-const Schema = object({
-  name: nameSchema,
-  surname: nameSchema,
-  fatherName: string().max(120),
-  email: string().email("Невірний e-mail").required("Обов'язково"),
-  phone: string()
-    .matches(PHONE, "Введіть номер повністю, наприклад 050 123 45 67")
-    .required("Обов'язково"),
-  deliveryType: string()
-    .oneOf(["pickup", "novaposhta"])
-    .required("Обов'язково"),
-  ...novaPoshtaSchema,
-  notes: string().max(500),
-  createAccount: boolean(),
-  password: string().when("createAccount", ([createAccount], s) =>
-    createAccount
-      ? s.min(8, "Мін. 8 символів").required("Обов'язково")
-      : s.notRequired()
-  ),
-});
-
-// Leaves out the fields that do not apply to the chosen options.
-function toOrderDetails(values: Values, signedIn: boolean): OrderDetails {
-  return {
-    name: values.name,
-    surname: values.surname,
-    fatherName: values.fatherName || undefined,
-    email: values.email,
-    phone: values.phone,
-    deliveryType: values.deliveryType,
-    ...(values.deliveryType === "novaposhta" && {
-      city: values.city,
-      cityRef: values.cityRef || undefined,
-      warehouse: values.warehouse,
-      warehouseRef: values.warehouseRef || undefined,
-    }),
-    notes: values.notes || undefined,
-    createAccountPassword:
-      !signedIn && values.createAccount ? values.password : undefined,
-  };
-}
+  type CheckoutValues,
+  checkoutSchema,
+  initialCheckoutValues,
+  toOrderDetails,
+} from "./checkout-form";
+import { DeliveryChoice } from "./DeliveryChoice";
+import { OrderSummary } from "./OrderSummary";
 
 export function CheckoutClient() {
-  const items = useCart((s) => s.items);
-  const subtotal = useCart((s) => s.subtotal());
+  const isEmpty = useCart((s) => s.items.length === 0);
   const user = useAuth((s) => s.user);
   const placeOrder = usePlaceOrder();
   const router = useRouter();
 
-  if (items.length === 0) {
+  if (isEmpty) {
     return (
       <p>
         Кошик порожній. <Link href="/">Повернутись до каталогу</Link>. Якщо
@@ -97,29 +35,16 @@ export function CheckoutClient() {
     );
   }
 
-  const initial: Values = {
-    name: user?.name ?? "",
-    surname: user?.surname ?? "",
-    fatherName: user?.fatherName ?? "",
-    email: user?.email ?? "",
-    phone: "",
-    deliveryType: "pickup",
-    ...novaPoshtaInitial,
-    notes: "",
-    createAccount: false,
-    password: "",
-  };
-
   return (
-    <Formik<Values>
-      initialValues={initial}
+    <Formik<CheckoutValues>
+      initialValues={initialCheckoutValues(user)}
       onSubmit={submitWithStatus(async (values) => {
         const code = await placeOrder(toOrderDetails(values, user !== null));
         router.push(`/checkout/success?code=${code}`);
       })}
-      validationSchema={Schema}
+      validationSchema={checkoutSchema}
     >
-      {({ isSubmitting, status, values }) => (
+      {({ isSubmitting, status }) => (
         <Form className="max-w-2xl space-y-4">
           <h1 className="text-xl">Оформлення замовлення</h1>
           <FocusFirstError />
@@ -155,90 +80,11 @@ export function CheckoutClient() {
             type="tel"
           />
 
-          <div className="space-y-1 text-sm">
-            <span className="mb-1 block">
-              Спосіб доставки <span style={{ color: "#c0392b" }}>*</span>
-            </span>
-            <label className="flex items-center gap-2" htmlFor="pickup">
-              <Field
-                id="pickup"
-                name="deliveryType"
-                type="radio"
-                value="pickup"
-              />
-              Самовивоз
-            </label>
-            <label className="flex items-center gap-2" htmlFor="novaposhta">
-              <Field
-                id="novaposhta"
-                name="deliveryType"
-                type="radio"
-                value="novaposhta"
-              />
-              Нова пошта
-            </label>
-          </div>
-
-          {values.deliveryType === "novaposhta" && <NovaPoshtaFields />}
-
+          <DeliveryChoice />
           <FormField label="Примітки" name="notes" textarea />
 
-          {!user && (
-            <div
-              className="space-y-2 border p-3 text-sm"
-              style={{
-                borderColor: "var(--ab-border)",
-                background: "var(--ab-bg-alt)",
-              }}
-            >
-              <label
-                className="flex items-center gap-2"
-                htmlFor="createAccount"
-              >
-                <Field
-                  id="createAccount"
-                  name="createAccount"
-                  type="checkbox"
-                />
-                Створити обліковий запис під час замовлення
-              </label>
-              {values.createAccount && (
-                <FormField
-                  autoComplete="new-password"
-                  label="Пароль (мін. 8 символів)"
-                  name="password"
-                  required
-                  type="password"
-                />
-              )}
-            </div>
-          )}
-
-          <div
-            className="border p-3"
-            style={{
-              borderColor: "var(--ab-border)",
-              background: "var(--ab-paper)",
-            }}
-          >
-            <div className="mb-1 flex justify-between gap-3">
-              <span className="font-semibold">Замовлення</span>
-              <Link className="text-sm" href="/cart">
-                Змінити кошик
-              </Link>
-            </div>
-            <ul className="space-y-1 text-sm">
-              {items.map((i) => (
-                <li key={i.code}>
-                  {i.titleUa} × {i.qty} = {(i.price * i.qty).toFixed(2)} ₴
-                </li>
-              ))}
-            </ul>
-            <div className="mt-2 font-semibold">
-              Разом: {subtotal.toFixed(2)} ₴
-            </div>
-          </div>
-
+          {!user && <CreateAccountFields />}
+          <OrderSummary />
           {status && <ErrorNotice message={status} />}
           <button
             className="ab-btn-primary"

@@ -1,0 +1,32 @@
+"use client";
+import Link from "next/link";
+import { useCart } from "@/store/cart";
+
+export function OrderSummary() {
+  const items = useCart((s) => s.items);
+  const subtotal = useCart((s) => s.subtotal());
+  return (
+    <div
+      className="border p-3"
+      style={{
+        borderColor: "var(--ab-border)",
+        background: "var(--ab-paper)",
+      }}
+    >
+      <div className="mb-1 flex justify-between gap-3">
+        <span className="font-semibold">Замовлення</span>
+        <Link className="text-sm" href="/cart">
+          Змінити кошик
+        </Link>
+      </div>
+      <ul className="space-y-1 text-sm">
+        {items.map((i) => (
+          <li key={i.code}>
+            {i.titleUa} × {i.qty} = {(i.price * i.qty).toFixed(2)} ₴
+          </li>
+        ))}
+      </ul>
+      <div className="mt-2 font-semibold">Разом: {subtotal.toFixed(2)} ₴</div>
+    </div>
+  );
+}
