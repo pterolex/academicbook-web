@@ -11,15 +11,15 @@ export function useAdminOrders() {
   const { data, reload, ...state } = useApiData(
     useCallback(() => api.admin.orders(page), [api, page])
   );
-  // ID of the order being changed.
-  const [busy, setBusy] = useState<string | null>(null);
+  // IDs of the orders being changed.
+  const [busy, setBusy] = useState<ReadonlySet<string>>(new Set());
   // The last change that failed, shown next to its order.
   const [failed, setFailed] = useState<{ id: string; message: string } | null>(
     null
   );
 
   const change = async (id: string, request: () => Promise<void>) => {
-    setBusy(id);
+    setBusy((ids) => new Set(ids).add(id));
     setFailed(null);
     try {
       await request();
@@ -27,7 +27,7 @@ export function useAdminOrders() {
     } catch (e) {
       setFailed({ id, message: errorMessage(e) });
     } finally {
-      setBusy(null);
+      setBusy((ids) => new Set([...ids].filter((other) => other !== id)));
     }
   };
 

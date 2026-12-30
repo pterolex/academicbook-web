@@ -58,7 +58,7 @@ export function OrdersScreen() {
         <tbody>
           {rows.map((order) => (
             <OrderRow
-              busy={busy === order.id}
+              busy={busy.has(order.id)}
               error={failed?.id === order.id ? failed.message : undefined}
               key={order.id}
               onDelete={() => setPendingDelete(order)}
@@ -93,7 +93,7 @@ export function OrdersScreen() {
       )}
 
       <ConfirmModal
-        busy={pendingDelete ? busy === pendingDelete.id : false}
+        busy={pendingDelete !== null && busy.has(pendingDelete.id)}
         message={
           pendingDelete
             ? `Замовлення №${pendingDelete.code} буде видалено назавжди. Цю дію не можна скасувати.`
