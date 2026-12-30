@@ -2,6 +2,7 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect } from "react";
 import { useAdminOverlay } from "@/store/admin-overlay";
+import { useAuth } from "@/store/auth";
 
 const loading = () => <div className="ab-overlay-loading">Завантаження…</div>;
 
@@ -72,7 +73,10 @@ function hashFor(href: string): string {
 // navigating away. Esc / scrim / × close it; the URL fragment
 // (#overlay=/admin/...) keeps it bookmarkable and back-button friendly.
 export function AdminOverlay() {
-  const path = useAdminOverlay((s) => s.path);
+  const requested = useAdminOverlay((s) => s.path);
+  const isAdmin = useAuth((s) => s.user?.role === "ADMIN");
+  // The fragment is only a link, which anyone can open.
+  const path = isAdmin ? requested : null;
   const open = useAdminOverlay((s) => s.open);
   const close = useAdminOverlay((s) => s.close);
 
