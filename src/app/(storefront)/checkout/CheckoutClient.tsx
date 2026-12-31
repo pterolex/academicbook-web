@@ -49,6 +49,9 @@ export function CheckoutClient() {
   return (
     <Formik<CheckoutValues>
       initialValues={initialCheckoutValues(user)}
+      // Another tab can sign out or switch accounts. Start over then, so that one
+      // person's details do not stay in the form for the next.
+      key={user?.id}
       onSubmit={submitWithStatus(async (values) => {
         const code = await placeOrder(toOrderDetails(values, user !== null));
         setPlacedCode(code);

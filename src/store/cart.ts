@@ -2,6 +2,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { CurrentBook } from "@/lib/ApiClient";
+import { keepTabsInStep } from "./keep-tabs-in-step";
 
 // The catalogue owns price and stock. The copies here fill the screen until
 // `refresh` gets the current ones.
@@ -80,21 +81,7 @@ export const useCart = create<CartState>()(
   )
 );
 
-// Another tab, or a later page in this one, may have changed the saved cart. Without
-// this, the next change here would save this page's old copy over it.
-if (typeof window !== "undefined") {
-  window.addEventListener("storage", (e) => {
-    if (e.key === useCart.persist.getOptions().name) {
-      useCart.persist.rehydrate();
-    }
-  });
-  // A page restored by the Back button missed the changes made while it was away.
-  window.addEventListener("pageshow", (e) => {
-    if (e.persisted) {
-      useCart.persist.rehydrate();
-    }
-  });
-}
+keepTabsInStep(useCart);
 
 // The cart has more copies of the book than the shop.
 export const isShort = ({ qty, stock }: CartItem): boolean => qty > stock;

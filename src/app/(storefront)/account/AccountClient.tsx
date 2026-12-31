@@ -25,7 +25,8 @@ export function AccountClient() {
           Вийти
         </button>
       </div>
-      <MyOrders />
+      {/* Another tab can switch accounts: load the orders again then. */}
+      <MyOrders key={user.id} />
     </div>
   );
 }

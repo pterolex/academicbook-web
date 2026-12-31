@@ -2,6 +2,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { SessionUser } from "@/lib/ApiClient";
+import { keepTabsInStep } from "./keep-tabs-in-step";
 
 interface AuthState {
   accessToken: string | null;
@@ -23,3 +24,6 @@ export const useAuth = create<AuthState>()(
     { name: "ab-auth" }
   )
 );
+
+// All tabs share the refresh cookie, so they must agree on whose session it is.
+keepTabsInStep(useAuth);
