@@ -12,7 +12,7 @@ const client = new ApiClient({
   baseUrl: API_URL,
   getToken: () => useAuth.getState().accessToken,
   onTokenRefreshed: (token) => useAuth.getState().setToken(token),
-  onAuthExpired: () => useAuth.getState().clear(),
+  onAuthExpired: () => useAuth.getState().expire(),
 });
 
 export function useApi(): ApiClient {

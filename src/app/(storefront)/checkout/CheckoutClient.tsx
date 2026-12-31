@@ -27,6 +27,7 @@ export function CheckoutClient() {
   const isEmpty = useCart((s) => s.items.length === 0);
   const short = useCart(hasShortage);
   const user = useAuth((s) => s.user);
+  const formOwner = useAuth((s) => s.user?.id ?? s.expiredUserId);
   const { pricesChanged } = useFreshCart();
   const placeOrder = usePlaceOrder();
   const router = useRouter();
@@ -50,8 +51,9 @@ export function CheckoutClient() {
     <Formik<CheckoutValues>
       initialValues={initialCheckoutValues(user)}
       // Another tab can sign out or switch accounts. Start over then, so that one
-      // person's details do not stay in the form for the next.
-      key={user?.id}
+      // person's details do not stay in the form for the next. If the session only
+      // ran out, the API refuses the order: keep the details and show the reason.
+      key={formOwner}
       onSubmit={submitWithStatus(async (values) => {
         const code = await placeOrder(toOrderDetails(values, user !== null));
         setPlacedCode(code);
