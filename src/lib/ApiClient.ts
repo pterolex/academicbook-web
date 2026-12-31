@@ -147,7 +147,6 @@ export interface Stats {
     orders7d: number;
     ordersNew: number;
     avgOrderValue: string | number;
-    lowStockCount: number;
     newCustomers7d: number;
   };
   newOrders: Array<{
