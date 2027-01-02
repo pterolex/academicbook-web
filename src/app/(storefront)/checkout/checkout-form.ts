@@ -2,39 +2,32 @@ import { boolean, object, string } from "yup";
 import type { OrderDetails } from "@/hooks/usePlaceOrder";
 import type { DeliveryType, SessionUser } from "@/lib/ApiClient";
 import {
+  type ContactValues,
+  emailSchema,
+  fatherNameSchema,
+  nameSchema,
+  passwordSchema,
+  phoneSchema,
+} from "@/lib/contact-form";
+import {
   type NovaPoshtaValues,
   novaPoshtaInitial,
   novaPoshtaSchema,
 } from "./nova-poshta-form";
 
-export interface CheckoutValues extends NovaPoshtaValues {
+export interface CheckoutValues extends ContactValues, NovaPoshtaValues {
   createAccount: boolean;
   deliveryType: DeliveryType;
-  email: string;
-  fatherName: string;
-  name: string;
   notes: string;
   password: string;
-  phone: string;
-  surname: string;
 }
 
-// The same rules as in the API: 10 to 15 digits with common separators.
-const PHONE = /^(?:\s*\+)?(?:[\s()-]*\d){10,15}\s*$/;
-
-const nameSchema = string()
-  .trim()
-  .min(2, "Мін. 2 літери")
-  .required("Обов'язково");
-
 export const checkoutSchema = object({
-  name: nameSchema,
-  surname: nameSchema,
-  fatherName: string().max(120),
-  email: string().email("Невірний e-mail").required("Обов'язково"),
-  phone: string()
-    .matches(PHONE, "Введіть номер повністю, наприклад 050 123 45 67")
-    .required("Обов'язково"),
+  name: nameSchema.required("Обов'язково"),
+  surname: nameSchema.required("Обов'язково"),
+  fatherName: fatherNameSchema,
+  email: emailSchema,
+  phone: phoneSchema.required("Обов'язково"),
   deliveryType: string()
     .oneOf(["pickup", "novaposhta"])
     .required("Обов'язково"),
@@ -42,9 +35,7 @@ export const checkoutSchema = object({
   notes: string().max(500),
   createAccount: boolean(),
   password: string().when("createAccount", ([createAccount], s) =>
-    createAccount
-      ? s.min(8, "Мін. 8 символів").required("Обов'язково")
-      : s.notRequired()
+    createAccount ? passwordSchema : s.notRequired()
   ),
 });
 

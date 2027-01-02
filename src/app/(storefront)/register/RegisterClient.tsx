@@ -2,28 +2,32 @@
 import { Form, Formik } from "formik";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { object, string } from "yup";
+import { object } from "yup";
+import { ContactFields } from "@/components/ContactFields";
 import { ErrorNotice } from "@/components/ErrorNotice";
 import { FormField } from "@/components/FormField";
 import { useRegister } from "@/hooks/useRegister";
+import {
+  type ContactValues,
+  emailSchema,
+  fatherNameSchema,
+  nameSchema,
+  passwordSchema,
+  phoneSchema,
+} from "@/lib/contact-form";
 import { submitWithStatus } from "@/lib/submit-with-status";
 
 const Schema = object({
-  name: string().max(120),
-  surname: string().max(120),
-  fatherName: string().max(120),
-  email: string().email("Невірний e-mail").required("Обов'язково"),
-  phone: string().max(40),
-  password: string().min(8, "Мін. 8 символів").required("Обов'язково"),
+  name: nameSchema,
+  surname: nameSchema,
+  fatherName: fatherNameSchema,
+  email: emailSchema,
+  phone: phoneSchema,
+  password: passwordSchema,
 });
 
-interface Values {
-  email: string;
-  fatherName: string;
-  name: string;
+interface Values extends ContactValues {
   password: string;
-  phone: string;
-  surname: string;
 }
 
 export function RegisterClient() {
@@ -50,30 +54,7 @@ export function RegisterClient() {
         <Form className="max-w-md space-y-3">
           <h1 className="text-xl">Реєстрація</h1>
           {status && <ErrorNotice message={status} />}
-          <FormField
-            autoComplete="family-name"
-            label="Прізвище"
-            name="surname"
-          />
-          <FormField autoComplete="given-name" label="Ім'я" name="name" />
-          <FormField
-            autoComplete="additional-name"
-            label="По батькові"
-            name="fatherName"
-          />
-          <FormField
-            autoComplete="email"
-            label="E-mail"
-            name="email"
-            required
-            type="email"
-          />
-          <FormField
-            autoComplete="tel"
-            label="Телефон"
-            name="phone"
-            type="tel"
-          />
+          <ContactFields />
           <FormField
             autoComplete="new-password"
             label="Пароль (мін. 8)"

@@ -2,15 +2,16 @@
 import { Form, Formik } from "formik";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { object, string } from "yup";
+import { object } from "yup";
 import { ErrorNotice } from "@/components/ErrorNotice";
 import { FormField } from "@/components/FormField";
 import { useLogin } from "@/hooks/useLogin";
+import { emailSchema, passwordSchema } from "@/lib/contact-form";
 import { submitWithStatus } from "@/lib/submit-with-status";
 
 const Schema = object({
-  email: string().email("Невірний e-mail").required("Обов'язково"),
-  password: string().min(8, "Мін. 8 символів").required("Обов'язково"),
+  email: emailSchema,
+  password: passwordSchema,
 });
 
 interface Values {

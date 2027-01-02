@@ -4,6 +4,7 @@ import { Form, Formik } from "formik";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { ContactFields } from "@/components/ContactFields";
 import { ErrorNotice } from "@/components/ErrorNotice";
 import { FocusFirstError } from "@/components/FocusFirstError";
 import { FormField } from "@/components/FormField";
@@ -71,37 +72,7 @@ export function CheckoutClient() {
               <Link href="/cart">Змініть кошик</Link>, щоб оформити замовлення.
             </p>
           )}
-          <FormField
-            autoComplete="family-name"
-            label="Прізвище"
-            name="surname"
-            required
-          />
-          <FormField
-            autoComplete="given-name"
-            label="Ім'я"
-            name="name"
-            required
-          />
-          <FormField
-            autoComplete="additional-name"
-            label="По батькові"
-            name="fatherName"
-          />
-          <FormField
-            autoComplete="email"
-            label="E-mail"
-            name="email"
-            required
-            type="email"
-          />
-          <FormField
-            autoComplete="tel"
-            label="Телефон"
-            name="phone"
-            required
-            type="tel"
-          />
+          <ContactFields required />
 
           <DeliveryChoice />
           <FormField label="Примітки" name="notes" textarea />
