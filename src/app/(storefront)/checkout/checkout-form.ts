@@ -71,7 +71,7 @@ export function initialCheckoutValues(
     surname: user?.surname ?? "",
     fatherName: user?.fatherName ?? "",
     email: user?.email ?? "",
-    phone: "",
+    phone: user?.phone ?? "",
     deliveryType: "pickup",
     ...novaPoshtaInitial,
     notes: "",

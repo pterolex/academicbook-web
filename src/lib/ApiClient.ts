@@ -11,6 +11,7 @@ export interface SessionUser {
   fatherName: string | null;
   id: string;
   name: string | null;
+  phone: string | null;
   role: "CUSTOMER" | "ADMIN";
   surname: string | null;
 }
